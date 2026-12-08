@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tattva Research</title>
+<meta name="claude:search" content="A NEPSE stock research web app: a screener over 281 Nepali listed companies, a time machine that backtests any screen against an equal-weight basket after costs and tax, a market page and a multi-portfolio tracker kept in the browser. It looks like a precision instrument in aluminium and black with an orange pointer, a stock screener in the style of Screener.in or Finviz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#screener"><span class="mark" aria-hidden="true"></span>Tattva Research</a>
+  <nav class="tabs scroll" aria-label="Sections">
+    <a href="#screener" data-v="screener">Screener</a>
+    <a href="#time-machine" data-v="time-machine">Time machine</a>
+    <a href="#market" data-v="market">Market</a>
+    <a href="#portfolios" data-v="portfolios">Portfolios</a>
+    <a href="#methods" data-v="methods">Methods</a>
+  </nav>
+  <span class="asof" id="asof">Loading data…</span>
+</header>
+<main>
+  <section id="v-screener" class="view"></section>
+  <section id="v-time-machine" class="view" hidden></section>
+  <section id="v-market" class="view" hidden></section>
+  <section id="v-portfolios" class="view" hidden></section>
+  <section id="v-methods" class="view" hidden></section>
+</main>
+<div class="drawer" id="drawer" hidden><div class="drawer-in" role="dialog" aria-modal="true" aria-labelledby="d-title"><button class="x" id="d-close" type="button" aria-label="Close">×</button><div id="d-body"></div></div></div>
+<footer class="foot">Research and data, not investment advice. Tattva does not tell anyone what to buy or sell, and is not licensed by SEBON or BaFin. Prices from public NEPSE data, bonus-adjusted. Your portfolios stay in this browser.</footer>
+<script src="app.js"></script>
+</body>
+</html>
