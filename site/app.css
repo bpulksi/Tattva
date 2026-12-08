@@ -16,6 +16,7 @@ a{color:inherit;text-underline-offset:3px}
 .tabs{display:flex;gap:4px;flex:1}.tabs a{text-decoration:none;padding:9px 12px;border-radius:6px;white-space:nowrap;min-height:44px;display:flex;align-items:center}
 .tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .asof{font-size:13px;color:var(--mute);white-space:nowrap}
+.q{width:200px}@media(max-width:700px){.q{width:100%;order:3}}
 .view{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1320px;margin:0 auto}
 h1{font-weight:500;font-size:clamp(28px,3.6vw,44px);line-height:1.08;margin:0 0 10px;text-wrap:balance;max-width:28ch}
 h2{font-weight:500;font-size:22px;margin:28px 0 10px}h3{font-size:16px;font-weight:600;margin:16px 0 6px}

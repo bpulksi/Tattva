@@ -74,6 +74,20 @@ def at_or_before(bars, day):
     return keys[-1] if keys else None
 
 
+def monthly_turnover(sym, months):
+    """Median daily traded value (Rs) in each month, so the time machine can apply a liquidity floor point-in-time."""
+    by = {}
+    with open(os.path.join(ENGINE, "data", "history", sym + ".csv"), encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                v = float(r.get("totalTradedValue") or 0)
+            except ValueError:
+                continue
+            if v > 0:
+                by.setdefault((r.get("businessDate") or "")[:7], []).append(v)
+    return [round(st.median(by[m])) if m in by else None for m in months]
+
+
 def turnover_median(sym, n=60):
     vals = []
     with open(os.path.join(ENGINE, "data", "history", sym + ".csv"), encoding="utf-8") as f:
@@ -129,7 +143,7 @@ def build():
     syms = sorted(f[:-4] for f in os.listdir("data/history") if f.endswith(".csv")
                   and os.path.exists("data/chukul/report_%s.json" % f[:-4]))
     months = months_between(START_MONTH, (session or today)[:7])
-    stocks, adj_m, raw_m, fund = [], {}, {}, {}
+    stocks, adj_m, raw_m, tv_m, fund = [], {}, {}, {}, {}
     for s in syms:
         meta = names.get(s, {})
         if meta.get("sector") in EXCLUDE_SECTORS:
@@ -170,6 +184,7 @@ def build():
         am, rm = monthly(adj), monthly(raw)
         adj_m[s] = [r2(am.get(m), 3) for m in months]
         raw_m[s] = [r2(rm.get(m)) for m in months]
+        tv_m[s] = monthly_turnover(s, months)
         fund[s] = rows
 
     P.HISTORY.refresh()          # before ladder(): the proxy is built from this history
@@ -197,12 +212,14 @@ def build():
               "rungs": lad.get("rungs"), "proxy": lad.get("proxy"), "up": up, "down": down,
               "calendar": sorted(closes.values(), key=lambda e: (e["date"], e["sym"]))}
     strategies = parse_strategies()
+    import market_rules as MR
     meta = {"built": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "session": session, "stocks": len(stocks),
+            "band": MR.band(session or today), "band_since": MR.BANDS[-1][0],
             "months": [months[0], months[-1]], "fy_lag": "reports assumed public from 15 October after the fiscal year",
             "limits": ["The 40 delisted companies have prices but no fundamentals, so past screens never pick a company that later died.",
                        "Returns use bonus-adjusted prices and leave out cash dividends.",
                        "Fiscal-year figures come from company reports via chukul; some fields have known unit errors."]}
-    files = {"meta.json": meta, "stocks.json": stocks, "prices.json": {"months": months, "adj": adj_m, "raw": raw_m},
+    files = {"meta.json": meta, "stocks.json": stocks, "prices.json": {"months": months, "adj": adj_m, "raw": raw_m, "tv": tv_m},
              "fundamentals.json": fund, "market.json": market, "strategies.json": strategies}
     blob = json.dumps(files)
     hit = FORBIDDEN.search(blob)
