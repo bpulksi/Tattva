@@ -10,3 +10,4 @@ holdings*.csv
 paper_*.csv
 .env
 .env.*
+reports/
