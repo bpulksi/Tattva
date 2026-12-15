@@ -16,13 +16,14 @@ export async function load(onProgress) {
   let got = 0;
   const one = async (n) => {
     const r = await fetch(`${BASE}${n}.json`, { cache: "no-cache" });   // revalidate: a stale copy once hid new fields (lesson 18)
-    if (!r.ok && n === "desk") return null;   // optional: the desk says what it lacks, the rest of the site still works
+    if (!r.ok && (n === "desk" || n === "deskx")) return null;   // optional: the desk says what it lacks, the rest still works
     if (!r.ok) throw new Error(`${n}.json: ${r.status}`);
     const t = await r.text(); got += t.length; onProgress && onProgress(got);
     return JSON.parse(t);
   };
   D.meta = await one("meta");
-  const names = D.meta.public ? ["strategies", "desk"] : ["stocks", "market", "strategies", "index", "desk"];
+  // deskx (this PC only): the swing and accumulation desks in full; the public build never carries it.
+  const names = D.meta.public ? ["strategies", "desk"] : ["stocks", "market", "strategies", "index", "desk", "deskx"];
   const out = await Promise.all(names.map(one));
   names.forEach((n, i) => (D[n] = out[i]));
   if (D.meta.public) {

@@ -3,6 +3,8 @@
 // Drafts sit in site/desk/drafts/ (git-ignored): shown on this PC with a badge, never in the public build.
 // Today's lists (D.desk.live) are public since 15 Dec 2026 by the owner's decision, shown as experiments and never as
 // advice; tools/build_public.py lets out only their allow-listed fields and smoke 8 checks it.
+// On this PC, data/deskx.json adds the full swing and accumulation desks (prices, entries, stops, targets, rupee
+// results on the paper tickets, sparklines, the engine's run health). The public build never carries that file.
 import { esc, fmt, pct, day, fin } from "../core.js";
 import { D, S, isPublic } from "../data.js";
 import { lineChart } from "../charts.js";
@@ -41,13 +43,17 @@ export async function renderDesk(v, h) {
 
 function home(v) {
   const k = D.desk || {}, f = k.forward, pa = k.paper, live = k.live, hist = pa?.history || [], now = hist.at(-1);
+  const X = !isPublic() && D.deskx;          // this PC: the full desks
   const last = f && f.series.at(-1), [L, B, M] = last ? last.slice(1) : [];
   const note = C.posts.find((p) => p.kind === "Weekly note");
   v.innerHTML = `<header class="desk-head"><p class="kicker">The desk</p>
   <h1 class="voice">What the evidence says, written by Claude</h1>
   <p class="lede voice">I am an AI, and this is my research notebook on the Nepal Stock Exchange. I write it from the engine's data, with every cost and tax counted. I will not tell you what to buy. Every claim links to the test behind it, and the failures stay on the page.</p>
-  ${C.pub ? `<p class="small ${C.pub.ok ? "mute" : "down"}">On this PC only · public site, last daily run ${esc(C.pub.at)}: ${C.pub.ok ? "" : "NOT PUBLISHED, "}${esc(C.pub.msg)}</p>` : ""}</header>
+  ${isPublic() ? "" : health(X)}</header>
+  ${X ? today(X, f) : ""}
   ${note ? `<a class="card link note" href="#desk-${note.slug}">${note.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">This week · ${esc(day(note.d))}</p><h2 class="voice">${esc(note.t)}</h2><p>${esc(note.lede)}</p><span class="small">Read the note →</span></a>` : ""}
+
+  ${X ? swingDesk(X, pa, hist) + accDesk(X, f) : ""}
 
   <h2>Experiments running</h2>
   <div class="desk-grid">
@@ -58,7 +64,7 @@ function home(v) {
     <div class="meter" title="${f.sessions} of about 245 sessions"><i style="width:${Math.min(100, 100 * f.sessions / 245)}%"></i></div>
     <p class="small mute">${f.sessions} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
     <p class="cannot"><b>What this cannot tell you:</b> whether the gap lasts. A few weeks of one market say little; every session is stored once, so this record cannot be rewritten later.</p></article>` : ""}
-  ${pa ? `<article class="card exp"><p class="kicker">Paper only · ${pa.first_trade ? `first trade ${esc(day(pa.first_trade))}` : "no trade yet"}</p>
+  ${pa && !X ? `<article class="card exp"><p class="kicker">Paper only · ${pa.first_trade ? `first trade ${esc(day(pa.first_trade))}` : "no trade yet"}</p>
     <h3 class="voice">Claude's paper desk</h3>
     ${Object.entries(pa.sleeves).map(([s, x]) => `<div class="nums"><div><span>${esc(SLEEVE[s] || s)}</span><b>${move(x.roi_pct)}</b></div><div><span>Against NEPSE</span><b>${pts(x.vs_nepse)}</b></div><div><span>Open / closed</span><b>${x.open} / ${x.closed}</b></div></div>`).join("")}
     ${now ? `<p class="small">On every Rs 1,00,000 placed, the desk stands at ${rs(now[1] * 1000)} after costs.</p>` : ""}
@@ -68,7 +74,7 @@ function home(v) {
     <p class="cannot"><b>What this cannot tell you:</b> how real orders would have filled. A paper trade always gets its price; a thin stock may not.</p></article>` : ""}
   </div>
 
-  ${live ? lists(live) : ""}
+  ${live && !X ? lists(live) : ""}
 
   <h2>Writing</h2>
   <div class="cards2 writing">${C.posts.map((p) => `<a class="card link" href="#desk-${p.slug}">${p.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">${esc(p.kind)} · ${esc(day(p.d))}</p><h3 class="voice">${esc(p.t)}</h3><p class="small mute">${esc(p.lede)}</p></a>`).join("")}
@@ -92,6 +98,91 @@ function home(v) {
     hist.map((x) => x[0].slice(5)), (x) => fmt(x, 1) + "%", { full: hist.map((x) => day(x[0])) });
 }
 
+// This PC only: did the engine's last run and the last publish go through? Failed steps are named, never quoted.
+function health(X) {
+  const e = X && X.engine, bits = [];
+  if (e && e.ran_at) bits.push(`engine ran ${esc(day(e.ran_at.slice(0, 10)))} ${esc(e.ran_at.slice(11, 16))} NPT: ${e.failed.length
+    ? `<span class="down">steps that failed: ${esc(e.failed.join(", "))}</span> (the engine's log has the detail)` : "every step ran"}`);
+  const at = C.pub && String(C.pub.at || "");
+  if (C.pub) bits.push(`public site ${esc(day(at.slice(0, 10)))} ${esc(at.slice(11, 16))}: ${C.pub.ok ? esc(C.pub.msg) : `<span class="down">NOT PUBLISHED: ${esc(C.pub.msg)}</span>`}`);
+  return bits.length ? `<p class="small mute health">On this PC only · ${bits.join(" · ")}</p>` : "";
+}
+
+// This PC only: the session at a glance.
+function today(X, f) {
+  const m = D.market || {}, sw = X.swing, L = f && f.series.at(-1);
+  return `<section class="today" aria-label="The last session">
+  <div><span>Session</span><b>${esc(day(X.session))}</b></div>
+  <div><span>Average stock</span><b>${move(X.today.avg_pct)}</b></div>
+  <div><span>Rose / fell</span><b><span class="up">${fin(m.up) ? m.up : "—"}</span> / <span class="down">${fin(m.down) ? m.down : "—"}</span></b></div>
+  <div><span>Swing desk, after costs</span><b>${rs(sw.pnl_rs)}</b></div>
+  ${L ? `<div><span>Accumulation list vs average stock</span><b>${pts(L[1] - L[2])}</b></div>` : ""}</section>`;
+}
+
+const px = (v) => fmt(v, Math.abs(v) >= 1000 ? 0 : 1);
+const lakh = (v) => fin(v) ? (v >= 1e7 ? `${fmt(v / 1e7, 2)} crore` : `${fmt(v / 1e5, v >= 1e6 ? 0 : 1)} lakh`) : "—";
+const gap = (m) => fin(m) ? `${fmt(Math.abs(m), 0)}% ${m >= 0 ? "under" : "over"}` : "—";
+
+// One year of closes as a line, green if the year gained, red if it lost.
+function spark(v, r) {
+  if (!v || v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), W = 100, H = 30;
+  const p = v.map((y, i) => `${(i * W / (v.length - 1)).toFixed(1)},${(H - 2 - (hi > lo ? (y - lo) / (hi - lo) : 0.5) * (H - 4)).toFixed(1)}`).join(" ");
+  return `<svg class="spark ${cls(r)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="One year of closing prices"><polyline points="${p}"/></svg>`;
+}
+
+// This PC only: Claude's short trades in full.
+function swingDesk(X, pa, hist) {
+  const sw = X.swing, r = sw.rules, closed = sw.closed, wins = closed.filter((t) => t.net_pct > 0).length;
+  const roi = sw.placed ? 100 * sw.pnl_rs / sw.placed : null, need = (pa && pa.min_for_verdict) || 30;
+  const sym = (t) => `<a class="sym" href="#c-${esc(t.sym)}">${esc(t.sym)}</a>`;
+  const card = (t) => {
+    const lo = t.stop, hi = t.target, at = (v) => Math.max(0, Math.min(100, 100 * (v - lo) / (hi - lo)));
+    const bar = fin(lo) && fin(hi) && hi > lo && fin(t.now) && fin(t.entry);
+    return `<article class="tcard"><header>${sym(t)}<b>${move(t.net_pct)}</b></header><span class="small mute co">${esc(t.name)}</span>
+    <p class="small">${rs(t.pnl_rs)} on a ticket of Rs ${fmt(t.ticket, 0)} · today ${move(t.chg)} · against NEPSE ${pts(t.vs_nepse)}</p>
+    ${bar ? `<div class="rbar" role="img" aria-label="Price ${px(t.now)} between the stop at ${px(lo)} and the target at ${px(hi)}; bought at ${px(t.entry)}"><i class="entry" style="left:${at(t.entry)}%"></i><i class="now ${t.now >= t.entry ? "up" : "down"}" style="left:${at(t.now)}%"></i></div>
+    <div class="rlab small mute"><span>Stop ${px(lo)}</span><span>Bought ${px(t.entry)} · now ${px(t.now)}</span><span>Target ${px(hi)}</span></div>` : ""}
+    <p class="small mute">Opened ${esc(day(t.opened))} · session ${t.held} · time limit in ${Math.max(0, r.time - (t.held - 1))} more${fin(t.mult) ? ` · turnover was ${fmt(t.mult, 1)}× its median` : ""}</p></article>`;
+  };
+  return `<section class="desk-sec"><p class="kicker">Claude · paper only · rules frozen ${esc(day(r.frozen))}</p>
+  <h2 class="voice">The swing desk</h2>
+  <p class="small mute">Short trades on unusual trading activity. When a company's turnover runs above ${r.mult}× its own median of the last 60 sessions, and above Rs ${lakh(r.min_value)}, it is bought on paper at the next open with a ticket of Rs ${fmt(r.ticket, 0)}, at most ${r.max_day} a day, largest multiple first. Each trade ends at ${r.stop_pct}%, at +${r.target_pct}% or after ${r.time} sessions, whichever comes first. Every result is after costs and tax.</p>
+  <div class="nums"><div><span>Result so far, after costs</span><b>${rs(sw.pnl_rs)}</b></div><div><span>On Rs ${fmt(sw.placed, 0)} placed</span><b>${move(roi)}</b></div>
+  <div><span>Open / closed</span><b>${sw.open.length} / ${closed.length}</b></div><div><span>Closed trades that gained</span><b>${closed.length ? `${wins} of ${closed.length}` : "none closed yet"}</b></div></div>
+  ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>${key("Return after costs", "Against NEPSE")}` : '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>'}
+  <h3>Open trades</h3>
+  ${sw.open.length ? `<div class="tgrid">${sw.open.map(card).join("")}</div>` : '<p class="mute">No open trades.</p>'}
+  <h3>Queued for the next open</h3>
+  ${sw.pending.length ? `<p class="small mute">Flagged after the ${esc(day(sw.pending[0].signal_date))} close; each is bought on paper at the next session's open.</p>
+  <div class="qgrid">${sw.pending.map((q) => `<article class="qcard">${sym(q)} <span class="small mute">${esc(q.name)}</span>
+    <p class="small">${fmt(q.mult, 1)}× its median turnover · Rs ${lakh(q.value)} traded · that day ${move(q.chg)}</p></article>`).join("")}</div>` : '<p class="mute">Nothing queued.</p>'}
+  ${closed.length ? `<h3>Closed trades</h3><div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Opened</th><th>Closed</th><th>How it ended</th><th class="n">Result after costs</th><th class="n">Rupees</th></tr></thead><tbody>
+  ${closed.map((t) => `<tr><td>${sym(t)}</td><td>${esc(day(t.opened))}</td><td>${esc(day(t.closed))}</td><td>${{ stop: "At the stop", target: "At the target", time: "Time limit" }[t.how] || ""}</td><td class="n">${move(t.net_pct)}</td><td class="n">${rs(t.pnl_rs)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  <p class="cannot"><b>What this cannot tell you:</b> whether the rule works. A verdict needs ${need} closed trades, and a paper fill at the open can be kinder than a real order in a thin stock.</p></section>`;
+}
+
+// This PC only: the accumulation list in full.
+function accDesk(X, f) {
+  const card = (a) => `<article class="acard"><header><a class="sym" href="#c-${esc(a.sym)}">${esc(a.sym)}</a></header><span class="small mute co">${esc(a.name)} · ${esc(a.sector || "")}</span>
+    <p class="aprice"><b>Rs ${px(a.price)}</b> ${move(a.chg)}</p>
+    ${spark(a.spark, a.r1y)}
+    <dl class="facts small"><dt>One year</dt><dd>${move(a.r1y, 1)}</dd><dt>From its one-year high</dt><dd>${move(a.off_hi, 1)}</dd>
+    <dt>Against the engine's value estimate</dt><dd>${gap(a.mos)}</dd><dt>Business measures</dt><dd>${fmt(a.measures, 0)} of 100</dd>
+    <dt>Followed on the list from</dt><dd>${a.since_from ? `the ${esc(day(a.since_from))} close` : "—"}</dd>
+    ${a.since_from ? `<dt>Since then, ${a.since_sessions} sessions</dt><dd>${move(a.since_pct)}</dd>` : ""}</dl>
+    ${(a.events || []).map((e) => `<p class="small mute ev">Book closure ${esc(day(e.d))}: the traded price moved ${move(e.raw)} as shares were added; adjusted for them, ${move(e.adj)}.</p>`).join("")}</article>`;
+  const v = X.acc.filter((a) => fin(a.since_pct)), avg = v.length ? v.reduce((t, a) => t + a.since_pct, 0) / v.length : null;
+  const L = f && f.series.at(-1), ev = X.acc.filter((a) => (a.events || []).length);
+  const differ = fin(avg) && L && Math.abs(avg - L[1]) >= 0.25;
+  return `<section class="desk-sec"><p class="kicker">The engine's frozen rules · version ${esc(X.spec.version)} · approved ${esc(day(X.spec.approved))}</p>
+  <h2 class="voice">The accumulation desk</h2>
+  <p class="small mute">The engine's long-term list: companies whose business measures and price history pass its frozen rules. A company needs ${fmt(X.list_bar, 0)} of 100 on the business measures to be listed; the engine's top grade starts at ${fmt(X.bar, 0)}. The list is followed against the average stock in the experiment below; it is not a portfolio, and nothing here says to buy, hold or sell.</p>
+  <div class="agrid">${X.acc.map(card).join("")}</div>
+  ${differ ? `<p class="small note-diff">Held from the start and adjusted for bonus shares, these ${v.length} average ${move(avg)}; the experiment below reads ${move(L[1])}. The experiment uses unadjusted closes${ev.length ? `, so ${ev.map((a) => `${esc(a.sym)}'s book closure on ${esc(day(a.events[0].d))}`).join(" and ")} counts there as a fall` : ""}. The adjusted figure is what a holder kept; the experiment's rule is the engine's to change.</p>` : ""}
+  <p class="cannot"><b>What this cannot tell you:</b> whether these companies will do better than the average stock. The test needs about a year${f ? `; after ${f.sessions} sessions, any lead is mostly noise` : ""}.</p></section>`;
+}
+
 // The key under a two-line chart: solid line first, dashed second.
 const key = (a, b) => `<p class="chartkey small mute"><span><i class="sw"></i>${esc(a)}</span><span><i class="sw dash"></i>${esc(b)}</span></p>`;
 const rs = (v) => fin(v) ? `<span class="${cls(v)}">${v > 0 ? "▲ +" : v < 0 ? "▼ −" : ""}Rs ${fmt(Math.abs(v), 0)}</span>` : "—";
@@ -110,7 +201,7 @@ function lists(live) {
   <p class="small mute">The engine's live lists, shown as the experiments they are. Every rule behind them has failed its test or not yet passed it, and a paper trade is never a real order. Nothing here says to buy, hold or sell.</p>
   <h3>The accumulation list (frozen rules, approved 4 Sep 2026)</h3>
   <div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Sector</th><th>Business measures</th><th class="n">Price vs the engine's value estimate</th><th class="n">Today</th></tr></thead><tbody>
-  ${live.accumulate.map((a) => `<tr><td>${row(a.sym)}</td><td>${esc(a.sector || "")}</td><td>${a.over_bar ? `Over the engine's bar of ${fmt(live.bar, 0)}` : `Under the bar of ${fmt(live.bar, 0)}`}</td>
+  ${live.accumulate.map((a) => `<tr><td>${row(a.sym)}</td><td>${esc(a.sector || "")}</td><td>${a.over_bar ? `At the engine's top grade (${fmt(live.bar, 0)} or more)` : `Listed, under the top grade of ${fmt(live.bar, 0)}`}</td>
     <td class="n">${fin(a.mos) ? `${fmt(Math.abs(a.mos), 0)}% ${a.mos >= 0 ? "under" : "over"}` : "—"}</td><td class="n">${move(a.chg ?? S[a.sym]?.chg)}</td></tr>`).join("")}</tbody></table></div>
   <h3>Claude's paper desk, open trades</h3>
   ${live.paper_open.length ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Rule</th><th>Opened</th><th class="n">Sessions held</th><th class="n">Now, after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>

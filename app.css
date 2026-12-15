@@ -262,3 +262,25 @@ a.card.note h2{margin:0 0 6px}
 .post p,.post li{font-size:17.5px;line-height:1.75}
 .post h2{margin:var(--s5) 0 var(--s2);font-size:24px;font-weight:600}
 .post blockquote{margin:var(--s4) 0;padding-left:var(--s3);border-left:3px solid var(--hot);font-size:19px}
+
+/* The desk on this PC: the session strip, the swing and accumulation desks */
+.health{margin:var(--s3) 0 0}
+.today{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);padding:var(--s4);margin:0 0 var(--s5);border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.today>div{display:flex;flex-direction:column;gap:2px;min-width:120px}.today>div>span{font-size:12px;color:var(--mute)}.today b{font-size:20px}
+.desk-sec{margin:0 0 var(--s5)}.desk-sec>.kicker+h2{margin-top:4px}.desk-sec h3{margin:var(--s5) 0 var(--s3);font-size:16px}
+.tgrid,.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:var(--s3)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s2)}
+.tcard,.acard,.qcard{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:var(--s3) var(--s4)}
+.tcard header,.acard header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tcard header b{margin-left:auto;font-size:20px}.tcard .co,.acard .co{display:block;margin-top:2px}.tcard p,.qcard p{margin:6px 0 0}
+.rbar{position:relative;height:8px;border-radius:4px;margin:14px 0 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--down) 45%,transparent),var(--line) 50%,color-mix(in srgb,var(--up) 45%,transparent))}
+.rbar i{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.rbar .entry{width:2px;height:16px;background:var(--ink);opacity:.6}
+.rbar .now{width:12px;height:12px;border-radius:50%;border:2px solid var(--panel)}.rbar .now.up{background:var(--up)}.rbar .now.down{background:var(--down)}
+.rlab{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.aprice{margin:6px 0 2px;display:flex;gap:8px;align-items:baseline}.aprice b{font-size:18px}
+.spark{display:block;width:100%;height:44px;margin:4px 0 8px;color:var(--mute)}.spark.up{color:var(--up)}.spark.down{color:var(--down)}
+.spark polyline{fill:none;stroke:currentColor;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.facts dt{color:var(--mute)}.facts dd{margin:0;text-align:right}
+.acard .ev{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
+.note-diff{margin:var(--s3) 0 0;padding:var(--s3);border-left:3px solid var(--hot);background:var(--panel)}
