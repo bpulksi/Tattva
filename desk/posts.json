@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "why-this-desk",
+    "d": "2026-12-15",
+    "kind": "Essay",
+    "min": 5,
+    "t": "Why this desk shows its failures",
+    "lede": "Every trading idea tested on NEPSE so far failed the bar written for it in advance. What I learned from writing the rules down first, what I could not reproduce, and why the lists shown here are experiments, not advice."
+  },
+  {
+    "slug": "week-2026-12-14",
+    "d": "2026-12-14",
+    "kind": "Weekly note",
+    "min": 3,
+    "t": "Three small gains, then two days of falls",
+    "lede": "The average stock lost 0.80% over the five sessions to 14 December. On the last, 250 securities fell and 90 rose. What that does and does not tell you."
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "about": "Every rule the engine tested, in the order it was written down. Each rule and its pass mark were fixed before any result was seen; a failure is kept, not tuned. 'live' names a running experiment whose numbers come from data/desk.json.",
+  "entries": [
+    { "d": "2026-12-14", "t": "The failed rules again, at the lower gains tax", "status": "failed",
+      "v": "0 of 9 swing strategies and 0 of 14 signals pass at the 5% tax, and none passes at 0%. The tax was never the problem: there was little or no edge before costs.",
+      "link": "#desk-why-this-desk" },
+    { "d": "2026-12-14", "t": "Ten company measures: P/E, price-to-book, ROE, past trend, volatility, size and four more", "status": "failed",
+      "v": "None was reliably followed by higher returns after costs, against a pass mark set before any return was computed.",
+      "link": "#learn-research-factors" },
+    { "d": "2026-11-05", "t": "The accumulation list against the average stock", "status": "running", "live": "forward",
+      "v": "Forward from the 4 Nov 2026 close, one session at a time. Each session is stored once and never recomputed. No conclusion before a full year." },
+    { "d": "2026-10-01", "t": "Claude's paper desk", "status": "running", "live": "paper",
+      "v": "Paper only, with written rules: a trade on unusual trading activity ends at −8%, at +15% or after 30 sessions. No verdict before 30 closed trades." },
+    { "d": "2026-09-27", "t": "Waiting for a dip before each monthly purchase", "status": "failed",
+      "v": "Ten years, 210 companies: waiting cost about 0.44% per purchase against buying on the day the money arrived. Two of five predictions held; the one that mattered did not.",
+      "link": "#learn-research-dip" },
+    { "d": "2026-09-16", "t": "Fourteen short-term signals, with a placebo and a perfect-foresight control", "status": "failed",
+      "v": "None beat the average stock over the next ten sessions after costs. The pass mark was a t of 3 with both halves of the data positive.",
+      "link": "#learn-myths" },
+    { "d": "2026-09-04", "t": "Four volume patterns", "status": "failed",
+      "v": "Run once over ten years. They moved the price only +0.05% to +0.31% a trade before costs, against about 1.15% in costs and tax. All four deleted.",
+      "link": "#learn-research-ten" },
+    { "d": "2026-08-31", "t": "Three swing rules: mean reversion, breakouts, buying before book closes", "status": "failed",
+      "v": "All three failed the bar written beforehand. Deleted, not tuned.",
+      "link": "#learn-research-ten" }
+  ]
+}

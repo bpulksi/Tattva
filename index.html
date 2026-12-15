@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tattva</title>
+<meta name="description" content="A planner, screener and research desk for the Nepal Stock Exchange. You write the rules; it does the arithmetic. No tips.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#"><span class="mark" aria-hidden="true">▲</span> Tattva</a>
+  <nav class="places" aria-label="Sections">
+    <a href="#" data-place="today"><span aria-hidden="true">⌂</span>Today</a>
+    <a href="#desk" data-place="desk"><span aria-hidden="true">✦</span>Desk</a>
+    <a href="#find" data-place="find"><span aria-hidden="true">⌕</span>Find</a>
+    <a href="#money" data-place="money"><span aria-hidden="true">◔</span>My money</a>
+    <a href="#learn" data-place="learn"><span aria-hidden="true">✎</span>Learn</a>
+  </nav>
+  <label class="search"><span class="sr">Go to a company</span><input id="q" list="qlist" placeholder="Company…  /" autocomplete="off"></label>
+  <datalist id="qlist"></datalist>
+  <span id="asof" class="asof">Loading…</span>
+</header>
+<main id="view" tabindex="-1"><p class="mute">Loading…</p></main>
+<footer class="foot">Tattva describes companies, costs and history. It will not tell you to buy or sell any security. Your notes and holdings stay in this browser.</footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
