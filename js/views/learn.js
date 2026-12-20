@@ -54,6 +54,7 @@ export const ARTICLES = () => [
 
 const START = `<h1>Before you start</h1>
 <p class="lede">Most losses in NEPSE come from what people do before they pick a single company: money they cannot afford to lose, borrowed money, and expectations no market meets.</p>
+<p class="note"><b>New: the <a href="#lab">Quant and AI Lab</a></b> shows how quant and deep-learning models are tested on NEPSE: the questions to ask, a synthetic overfitting lab, and the walk-forward test behind every rule. No stock picks.</p>
 <ol class="rules">
 <li><b>Emergency fund first.</b> Six months of expenses in the bank. A market fall and a hospital bill often come together, and that is when people sell at the bottom.</li>
 <li><b>Never borrow to buy shares.</b> Margin loans are recalled when prices fall, which forces a sale at the worst time. In 2021–22 the average stock fell 45%.</li>
@@ -99,7 +100,7 @@ export function renderLearn(v, h) {
 
 function research(el) {
   el.innerHTML = `<h1>Research: what ten years of NEPSE data say</h1><p class="lede">Every number comes from Tattva's own archive, with what it cannot tell you.</p>
-  <div class="cards2">${ARTICLES().map((x) => `<a class="card link" href="#learn-research-${x.id}"><h3>${esc(x.t)}</h3><p class="small mute">${esc(x.b.replace(/<[^>]+>/g, "").slice(0, 140))}…</p></a>`).join("")}</div>`;
+  <div class="cards2">${ARTICLES().map((x) => `<a class="card link" href="#learn-research-${x.id}"><p class="kicker">Research note</p><h3>${esc(x.t)}</h3><p class="small mute">${esc(x.b.replace(/<[^>]+>/g, "").slice(0, 140))}…</p></a>`).join("")}</div>`;
 }
 
 function myths(el) {

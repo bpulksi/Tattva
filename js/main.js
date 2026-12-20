@@ -1,5 +1,5 @@
 // Router and global events. Five places: Today, Find, Company pages, My money, Learn.
-import { $, $$, esc, day } from "./core.js";
+import { $, $$, esc, day, store } from "./core.js";
 import { D, S, load, whenHistory, hasHistory, isPublic } from "./data.js";
 import { renderHome, renderLicence } from "./views/public.js";
 import { renderToday } from "./views/today.js";
@@ -9,11 +9,13 @@ import { renderCompare } from "./views/compare.js";
 import { renderMoney } from "./views/money.js";
 import { renderLearn } from "./views/learn.js";
 import { renderDesk } from "./views/desk.js";
+import { renderLab } from "./views/lab.js";
+import { renderBook } from "./views/book.js";
 
 function place(h) {
   if (h.startsWith("c-") || h.startsWith("compare")) return "find";
   if (h === "test") return "find";
-  for (const p of ["money", "learn", "find", "desk"]) if (h === p || h.startsWith(p + "-")) return p;
+  for (const p of ["money", "learn", "find", "desk", "lab", "book"]) if (h === p || h.startsWith(p + "-")) return p;
   return "today";
 }
 // Links into the first site keep working: each old address goes to where that page lives now.
@@ -39,6 +41,8 @@ function route() {
   else if (h === "test") renderTest(v);
   else if (p === "find") renderFind(v);
   else if (p === "desk") renderDesk(v, h);
+  else if (p === "lab") renderLab(v, h);
+  else if (p === "book") renderBook(v, h);
   else if (p === "money") renderMoney(v, h.split("?")[0]);
   else if (p === "learn") renderLearn(v, h);
   else renderToday(v);
@@ -55,7 +59,7 @@ function route() {
   const co = h.startsWith("c-") && D.stocks.find((s) => s.sym === h.slice(2).toUpperCase());
   const sub = ($("#view .subtabs [aria-current]") || {}).textContent;
   const title = co ? `${co.sym} · ${co.name}` : h.startsWith("compare") ? `Compare ${[...v.querySelectorAll("[data-rm]")].map((b) => b.dataset.rm).join(", ") || "companies"}` : h === "test" ? "Test on past years" : p === "money" ? `${sub || "Plan"} · My money`
-    : p === "learn" ? `${short((v.querySelector("h1") || {}).textContent || "Learn")} · Learn` : p === "find" ? "Find" : p === "desk" ? "The desk" : isPublic() ? "Evidence for NEPSE investors" : "Today";
+    : p === "learn" ? `${short((v.querySelector("h1") || {}).textContent || "Learn")} · Learn` : p === "find" ? "Find" : p === "desk" ? "The desk" : p === "lab" ? `${short((v.querySelector("h1") || {}).textContent || "Lab")} · Quant & AI Lab` : p === "book" ? `${sub || "Overview"} · Research` : isPublic() ? "Evidence for NEPSE investors" : "Today";
   document.title = `${title} · Tattva`;
 }
 
@@ -87,6 +91,20 @@ document.addEventListener("keydown", (e) => {
   const row = e.target.closest && e.target.closest("tr[data-sym]"); if (row && e.key === "Enter") location.hash = "c-" + row.dataset.sym;
 });
 window.addEventListener("hashchange", route);
+
+const THEMES = ["auto", "light", "dark"];
+function applyTheme(t) {
+  const v = THEMES.includes(t) ? t : "auto";
+  if (v === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", v);
+  const b = $("#theme-btn");
+  if (b) b.textContent = `Theme: ${v[0].toUpperCase() + v.slice(1)}`;
+}
+applyTheme(store.get("tattva.v2.theme", "auto"));
+$("#theme-btn")?.addEventListener("click", () => {
+  const cur = store.get("tattva.v2.theme", "auto"), next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+  store.set("tattva.v2.theme", next); applyTheme(next);
+});
 
 load((n) => ($("#asof").textContent = `Loading… ${Math.round(n / 1024)} KB`))
   .then(() => {

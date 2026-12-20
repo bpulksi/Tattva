@@ -1,6 +1,6 @@
 // My money: the plan, the before-I-buy sheet, holdings, the trade journal and the monthly review.
 // Everything here is kept in this browser only.
-import { $, esc, fin, fmt, pct, cls, rs, store, uid, today, daysSince, tradeCost, sellNow, breakeven, netAfter, taxRate, TAX, taxPct, sensibleTicket, iso, day, rsd, downloadICS, downloadText } from "../core.js";
+import { $, esc, fin, fmt, pct, cls, rs, store, uid, today, daysSince, tradeCost, sellNow, breakeven, netAfter, taxRate, TAX, taxPct, sensibleTicket, iso, day, rsd, downloadICS, downloadText, downloadCSV, emptyState } from "../core.js";
 import { D, S, idxOn, isPublic } from "../data.js";
 import { renderCosts } from "./public.js";
 
@@ -80,7 +80,7 @@ function runJournal(trades) {
       closed.push({ sym: t.sym, buy: l.date, sell: t.date, q, cost, net: gain - tax, tax, days, bonus: l.bonus, mktNet: g == null ? null : netAfter(cost, g, days) });
       l.qty -= q; left -= q; if (l.qty <= 1e-9) lots[t.sym].shift();
     }
-    if (left > 1e-9) warn.push(`${t.sym} on ${t.date}: sold ${fmt(left, 0)} more shares than the journal shows bought. Add the earlier purchase.`);
+    if (left > 1e-9) warn.push(`${t.sym} on ${day(t.date)}: sold ${fmt(left, 0)} more shares than the journal shows bought. Add the earlier purchase.`);
   }
   const last = D.index.at(-1);
   const open = Object.entries(lots).flatMap(([sym, ls]) => ls.map((l) => {
@@ -152,7 +152,7 @@ export function metConds(sym, n) {
 }
 
 function sheetView(el) {
-  const N = notes(), pre = location.hash.split("?sym=")[1] || "";
+  const N = notes(), pre = (location.hash.split("?sym=")[1] || "").toUpperCase();
   const due = (n) => n.review && n.review <= today;
   const rev = new Date(); rev.setMonth(rev.getMonth() + 6);
   el.innerHTML = `<h1>Before I buy: write it down first</h1>
@@ -164,17 +164,17 @@ function sheetView(el) {
     <label>Why am I buying it? In one or two sentences, in my own words. <textarea id="n-why" rows="2" placeholder="e.g. Profits have grown for five years and the price is lower than its own past P/E."></textarea></label>
     <label>What would prove me wrong? <textarea id="n-wrong" rows="2" placeholder="e.g. A loss year, NPL above 5%, or the dividend stops."></textarea></label>
     <fieldset class="conds"${isPublic() ? " hidden" : ""}><legend>Also check these against the data every day</legend>
-      ${Object.entries(CONDS).map(([k, c]) => `<label class="check${c.lender ? " lender" : ""}"><input type="checkbox" data-cond="${k}"> ${esc(c.l)}${c.unit !== undefined ? ` <input type="number" step="any" data-condv="${k}" value="${c.def}" aria-label="${esc(c.l)} value" style="width:70px">${c.unit}` : ""}</label>`).join("")}
+      ${Object.entries(CONDS).map(([k, c]) => `<label class="check${c.lender ? " lender" : ""}"><input type="checkbox" data-cond="${k}"><span>${esc(c.l)}${c.unit !== undefined ? ` <input type="number" step="any" data-condv="${k}" value="${c.def}" aria-label="${esc(c.l)} value" style="width:70px">${c.unit}` : ""}</span></label>`).join("")}
       <p class="small mute">When one is met, this sheet and Today say so. They will not tell you what to do about it.</p></fieldset>
     <div class="row"><label>Most I accept losing, Rs <input id="n-loss" type="number" step="500" style="width:120px"></label><label>Review on <input id="n-rev" type="date" value="${iso(rev)}"></label></div>
     <div id="n-calc" class="small"></div>
-    <div class="row"><button class="solid" id="n-save" type="button">Save the sheet</button><span id="n-msg" class="small mute"></span></div>
+    <div class="row"><button class="solid" id="n-save" type="button">Save the sheet</button><span id="n-msg" class="small mute" role="status"></span></div>
   </div>
   <h2>My sheets</h2>
-  ${Object.keys(N).length ? `<div class="tablewrap"><table><thead><tr><th>Company</th><th>Bucket</th><th>Why</th><th>What would prove me wrong</th><th>Checks</th><th class="n">Since written</th><th>Review</th><th></th></tr></thead><tbody>
+  ${Object.keys(N).length ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Bucket</th><th>Why</th><th>What would prove me wrong</th><th>Checks</th><th class="n">Since written</th><th>Review</th><th></th></tr></thead><tbody>
   ${Object.entries(N).map(([sym, n]) => { const s = S[sym], ch = s && n.px ? 100 * (s.price / n.px - 1) : null;
-    return `<tr><td><a class="sym" href="#c-${esc(sym)}">${esc(sym)}</a></td><td>${n.bucket === "trade" ? "Trade" : "Accumulate"}</td><td class="wrap">${esc(n.why)}</td><td class="wrap">${esc(n.wrong)}</td><td class="wrap">${(() => { const m = metConds(sym, n); return !n.conds?.length ? '<span class="mute">—</span>' : m.length ? m.map((x) => `<b class="flag">met</b> ${esc(x)}`).join("<br>") : `<span class="mute">${n.conds.length} not met</span>`; })()}</td><td class="n ${cls(ch)}">${pct(ch, 1)}</td><td>${esc(n.review ? day(n.review) : "—")}${due(n) ? ' <b class="flag">due</b>' : ""}</td><td><button type="button" data-ndel="${esc(sym)}" aria-label="Delete">×</button></td></tr>`; }).join("")}</tbody></table></div>
-  <p class="small mute">"Since written" is the price change since you wrote the sheet, before costs and dividends.</p>` : '<p class="mute">No sheets yet.</p>'}`;
+    return `<tr><td><a class="sym" href="#c-${esc(sym)}">${esc(sym)}</a></td><td>${n.bucket === "trade" ? "Trade" : "Accumulate"}</td><td class="wrap">${esc(n.why)}</td><td class="wrap">${esc(n.wrong)}</td><td class="wrap">${(() => { const m = metConds(sym, n); return !n.conds?.length ? '<span class="mute">—</span>' : m.length ? m.map((x) => `<b class="flag">met</b> ${esc(x)}`).join("<br>") : `<span class="mute">${n.conds.length} not met</span>`; })()}</td><td class="n ${cls(ch)}">${pct(ch, 1)}</td><td>${esc(n.review ? day(n.review) : "—")}${due(n) ? ' <b class="flag">due</b>' : ""}</td><td><button type="button" class="small" data-nedit="${esc(sym)}">Edit</button> <button type="button" class="x" data-ndel="${esc(sym)}" aria-label="Delete ${esc(sym)}">×</button></td></tr>`; }).join("")}</tbody></table></div>
+  <p class="small mute">"Since written" is the price change since you wrote the sheet, before costs and dividends.</p>` : emptyState({ icon: "sheet", title: "No sheets yet", text: "Write why you are buying and what would prove you wrong before each purchase.", action: '<button type="button" class="solid" data-focus-form="n-sym">Write my first sheet</button>' })}`;
   const calc = () => {
     const s = S[$("#n-sym").value.trim().toUpperCase()], a = +$("#n-amt").value;
     if (!s || !(a > 0)) { $("#n-calc").innerHTML = ""; return; }
@@ -184,21 +184,41 @@ function sheetView(el) {
     ${fin(s.mdd1y) ? ` Its worst fall in the past year was ${pct(s.mdd1y, 1)}: on this order that is about ${rs(Math.abs(s.mdd1y) / 100 * q * s.price)}.` : ""}
     ${loss > 0 ? ` You accept losing ${rs(loss)}, a fall of ${fmt(100 * loss / (q * s.price), 1)}%.` : ""}</p>`;
   };
-  ["n-sym", "n-amt", "n-loss"].forEach((id) => $("#" + id).addEventListener("input", calc)); calc();
-  $("#n-save").addEventListener("click", () => {
-    const sym = $("#n-sym").value.trim().toUpperCase(), why = $("#n-why").value.trim(), wrong = $("#n-wrong").value.trim();
-    if (!S[sym] && !(isPublic() && /^[A-Z0-9]{2,10}$/.test(sym))) return ($("#n-msg").textContent = "Choose a listed company.");
-    if (!why || !wrong) return ($("#n-msg").textContent = "Write both why, and what would prove you wrong. That second answer is the point of the sheet.");
-    const conds = [...el.querySelectorAll("[data-cond]:checked")].filter((x) => !x.closest("[hidden]")).map((x) => {
-      const v = el.querySelector(`[data-condv="${x.dataset.cond}"]`); return v ? { k: x.dataset.cond, v: +v.value } : { k: x.dataset.cond }; });
-    if (conds.some((c) => c.k === "limit") && !(+$("#n-loss").value > 0)) return ($("#n-msg").textContent = "To check a loss limit, write the most you accept losing.");
-    const all = notes(); all[sym] = { bucket: $("#n-bucket").value, why, wrong, loss: +$("#n-loss").value || null, amt: +$("#n-amt").value || null, conds, review: $("#n-rev").value, date: today, px: S[sym]?.price ?? null };   // no price in the public edition
-    store.set("tattva.v2.notes", all); sheetView(el);
-  });
-  el.addEventListener("click", (e) => { const b = e.target.closest("[data-ndel]"); if (!b) return; const all = notes(); delete all[b.dataset.ndel]; store.set("tattva.v2.notes", all); sheetView(el); });
+  const loadSheet = (sym) => {
+    const n = N[sym]; if (!n) return;
+    $("#n-sym").value = sym; $("#n-bucket").value = n.bucket || "accumulate";
+    $("#n-amt").value = n.amt || sensibleTicket(); $("#n-why").value = n.why || ""; $("#n-wrong").value = n.wrong || "";
+    $("#n-loss").value = n.loss || ""; $("#n-rev").value = n.review || iso(rev);
+    el.querySelectorAll("[data-cond]").forEach((cb) => {
+      const c = (n.conds || []).find((x) => x.k === cb.dataset.cond); cb.checked = !!c;
+      const v = el.querySelector(`[data-condv="${cb.dataset.cond}"]`); if (v && c && c.v !== undefined) v.value = c.v;
+    });
+    calc(); $("#n-msg").textContent = `Editing ${sym}.`;
+  };
+  ["n-sym", "n-amt", "n-loss"].forEach((id) => $("#" + id).addEventListener("input", calc));
+  if (pre && N[pre]) loadSheet(pre); else calc();
+  el.onclick = (e) => {
+    const ff = e.target.closest("[data-focus-form]");
+    if (ff) { const t = $("#" + ff.dataset.focusForm); t?.scrollIntoView({ block: "center" }); t?.focus({ preventScroll: true }); return; }
+    const ed = e.target.closest("[data-nedit]");
+    if (ed) { loadSheet(ed.dataset.nedit); $("#n-why").focus(); return; }
+    const dl = e.target.closest("[data-ndel]");
+    if (dl) { const all = notes(); delete all[dl.dataset.ndel]; store.set("tattva.v2.notes", all); sheetView(el); return; }
+    if (e.target.closest("#n-save")) {
+      const sym = $("#n-sym").value.trim().toUpperCase(), why = $("#n-why").value.trim(), wrong = $("#n-wrong").value.trim();
+      if (!S[sym] && !(isPublic() && /^[A-Z0-9]{2,10}$/.test(sym))) return ($("#n-msg").textContent = "Choose a listed company.");
+      if (!why || !wrong) return ($("#n-msg").textContent = "Write both why, and what would prove you wrong. That second answer is the point of the sheet.");
+      const conds = [...el.querySelectorAll("[data-cond]:checked")].filter((x) => !x.closest("[hidden]")).map((x) => {
+        const v = el.querySelector(`[data-condv="${x.dataset.cond}"]`); return v ? { k: x.dataset.cond, v: +v.value } : { k: x.dataset.cond }; });
+      if (conds.some((c) => c.k === "limit") && !(+$("#n-loss").value > 0)) return ($("#n-msg").textContent = "To check a loss limit, write the most you accept losing.");
+      const all = notes(), prev = all[sym];
+      all[sym] = { bucket: $("#n-bucket").value, why, wrong, loss: +$("#n-loss").value || null, amt: +$("#n-amt").value || null, conds, review: $("#n-rev").value, date: prev?.date || today, px: prev?.px ?? S[sym]?.price ?? null };
+      store.set("tattva.v2.notes", all); sheetView(el);
+    }
+  };
 }
 
-function holdingsView(el) {
+function holdingsView(el, msg = "") {
   const p = PF.find((x) => x.id === activePF) || PF[0]; activePF = p.id;
   const rows = holdingRows(p), tv = sum(rows, "value"), tc = sum(rows, "cost"), tn = sum(rows, "net");
   const all = holdingsAll(), hv = sum(all, "value"), by = {};
@@ -210,22 +230,31 @@ function holdingsView(el) {
   <input id="pf-new" aria-label="New portfolio name" placeholder="New portfolio name" style="width:180px"><button type="button" id="pf-add">Add</button></div>
   <div class="kpis"><div><b>${rs(tv)}</b><span>${esc(p.name)}: value</span></div><div><b class="${cls(tv - tc)}">${pct(tc ? 100 * (tv / tc - 1) : null, 1)}</b><span>on cost ${rs(tc)}</span></div>
   <div><b>${rs(tn)}</b><span>if sold today, after costs and gains tax</span></div><div><b>${top[0] && hv ? fmt(100 * top[0][1] / hv, 0) + "%" : "—"}</b><span>in the largest holding${top[0] ? ` (${esc(top[0][0])})` : ""}</span></div></div>
-  <div class="tablewrap"><table><thead><tr><th>Company</th><th>Bucket</th><th class="n">Shares</th><th class="n">Cost (WACC)</th><th class="n">Price</th><th class="n">Value</th><th class="n">Gain</th><th class="n">Net if sold today</th><th class="n">Lower tax in</th><th></th></tr></thead>
-  <tbody>${rows.map((r, i) => `<tr><td><a class="sym" href="#c-${esc(r.sym)}">${esc(r.sym)}</a>${S[r.sym] ? "" : ' <span class="small mute">no price</span>'}</td><td>${r.bucket ? (r.bucket === "trade" ? "Trade" : "Accumulate") : '<a class="small" href="#money-sheet?sym=' + esc(r.sym) + '">add sheet</a>'}</td><td class="n">${fmt(r.qty, 0)}</td><td class="n">${fmt(r.wacc, 2)}</td><td class="n">${fmt(r.price, 1)}</td><td class="n">${fmt(r.value, 0)}</td><td class="n ${cls(r.pl)}">${pct(r.pl, 1)}</td><td class="n">${fmt(r.net, 0)}</td><td class="n">${r.days == null ? "no date" : r.toLong ? r.toLong + " days" : "now"}</td><td><button type="button" data-rm="${i}" aria-label="Remove ${esc(r.sym)}">×</button></td></tr>`).join("") || '<tr><td colspan="10" class="empty">No holdings yet. Add one below or paste a MeroShare export.</td></tr>'}</tbody></table></div>
-  <p class="small mute">Gains tax uses the buy date when given (${taxPct(TAX.short)} up to 365 days, ${taxPct(TAX.long)} after); without a date it assumes over a year.</p>
+  ${rows.length ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Bucket</th><th class="n">Shares</th><th class="n">Cost (WACC)</th><th class="n">Price</th><th class="n">Value</th><th class="n">Gain</th><th class="n">Net if sold today</th><th class="n">Lower tax in</th><th></th></tr></thead>
+  <tbody>${rows.map((r, i) => `<tr><td><a class="sym" href="#c-${esc(r.sym)}">${esc(r.sym)}</a>${S[r.sym] ? "" : ' <span class="small mute">no price</span>'}</td><td>${r.bucket ? (r.bucket === "trade" ? "Trade" : "Accumulate") : '<a class="small" href="#money-sheet?sym=' + esc(r.sym) + '">add sheet</a>'}</td><td class="n">${fmt(r.qty, 0)}</td><td class="n">${fmt(r.wacc, 2)}</td><td class="n">${fmt(r.price, 1)}</td><td class="n">${fmt(r.value, 0)}</td><td class="n ${cls(r.pl)}">${pct(r.pl, 1)}</td><td class="n">${fmt(r.net, 0)}</td><td class="n">${r.days == null ? "no date" : r.toLong ? r.toLong + " days" : "now"}</td><td><button type="button" data-rm="${i}" aria-label="Remove ${esc(r.sym)}">×</button></td></tr>`).join("")}</tbody></table></div>`
+    : emptyState({ icon: "chart", title: "No holdings yet", text: "Add one below or paste a MeroShare export.", action: '<button type="button" class="solid" data-focus-add="h-sym">Add a holding</button>' })}
+  <p class="small mute">Gains tax uses the buy date when given (${taxPct(TAX.short)} up to 365 days, ${taxPct(TAX.long)} after); without a date it assumes over a year.${rows.length ? ' <button type="button" id="h-csv" class="small">Download CSV</button>' : ""}</p>
   <h2>Add a holding</h2><div class="row"><input id="h-sym" aria-label="Company symbol" list="h-syms" placeholder="Symbol" style="width:110px"><datalist id="h-syms">${D.stocks.map((s) => `<option value="${esc(s.sym)}">`).join("")}</datalist>
   <input id="h-qty" aria-label="Number of shares" type="number" placeholder="Shares" style="width:100px"><input id="h-wacc" aria-label="Average cost per share (WACC), rupees" type="number" step="any" placeholder="WACC (Rs)" style="width:110px"><input id="h-date" type="date" aria-label="Buy date"><button type="button" class="solid" id="h-add">Add</button></div>
+  <p id="h-msg" class="small mute" role="status">${esc(msg)}</p>
   <details><summary>Paste a MeroShare export</summary><textarea id="imp" aria-label="Paste holdings from Meroshare (CSV)" rows="4" placeholder="Scrip,WACC Calculated Quantity,WACC Rate&#10;NABIL,100,520.5"></textarea><button type="button" id="imp-go">Add to ${esc(p.name)}</button></details>
   <details><summary>Back up or restore</summary><p class="small mute">This box holds this portfolio list only. To keep everything (plan, sheets, rules, trades) in one file, use <a href="#money-backup">Backup</a>.</p><textarea id="bk" aria-label="Portfolio data as text" rows="3">${esc(JSON.stringify(PF))}</textarea>
   <div class="row"><button type="button" id="bk-restore">Restore from the box</button><button type="button" id="pf-del">Delete ${esc(p.name)}</button><span id="bk-msg" class="small mute"></span></div></details>`;
   el.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.focusAdd) { const t = $("#" + b.dataset.focusAdd); t?.scrollIntoView({ block: "center" }); t?.focus({ preventScroll: true }); return; }
     if (b.dataset.pf) { activePF = b.dataset.pf; savePF(); holdingsView(el); }
-    else if (b.id === "pf-add") { const n = $("#pf-new").value.trim(); if (!n) return; const q = { id: uid(), name: n, h: [] }; PF.push(q); activePF = q.id; savePF(); holdingsView(el); }
+    else if (b.id === "pf-add") { const n = $("#pf-new").value.trim(); if (!n) { $("#h-msg").textContent = "Enter a name for the new portfolio."; $("#pf-new").focus(); return; } const q = { id: uid(), name: n, h: [] }; PF.push(q); activePF = q.id; savePF(); holdingsView(el, `Added portfolio "${n}".`); }
     else if (b.dataset.rm) { p.h.splice(+b.dataset.rm, 1); savePF(); holdingsView(el); }
-    else if (b.id === "h-add") { const sym = $("#h-sym").value.trim().toUpperCase(), qty = +$("#h-qty").value; if (!sym || !(qty > 0)) return; p.h.push({ sym, qty, wacc: +$("#h-wacc").value || 0, date: $("#h-date").value }); savePF(); holdingsView(el); }
-    else if (b.id === "imp-go") { p.h.push(...parseHoldings($("#imp").value)); savePF(); holdingsView(el); }
+    else if (b.id === "h-add") { const sym = $("#h-sym").value.trim().toUpperCase(), qty = +$("#h-qty").value; if (!sym || !(qty > 0)) { $("#h-msg").textContent = "Enter a company symbol and a share count above zero."; return; } p.h.push({ sym, qty, wacc: +$("#h-wacc").value || 0, date: $("#h-date").value }); savePF(); holdingsView(el, `Added ${fmt(qty, 0)} shares of ${sym}.`); }
+    else if (b.id === "imp-go") { const got = parseHoldings($("#imp").value); if (!got.length) { $("#h-msg").textContent = "No holdings found in the pasted text. Check the columns and try again."; return; } p.h.push(...got); savePF(); holdingsView(el, `Added ${got.length} holding(s) to ${p.name}.`); }
     else if (b.id === "bk-restore") { try { const v = JSON.parse($("#bk").value); if (!Array.isArray(v) || !v.every((x) => x.id && Array.isArray(x.h))) throw 0; PF = v; activePF = PF[0].id; savePF(); holdingsView(el); } catch (err) { $("#bk-msg").textContent = "That is not a Tattva backup."; } }
+    else if (b.id === "h-csv") {
+      downloadCSV(`tattva-${D.meta.session}-holdings-${p.name.toLowerCase().replace(/\W+/g, "-") || "portfolio"}.csv`, [
+        [`Tattva holdings (${p.name}), prices to ${D.meta.session}. Kept in your browser only.`],
+        ["Symbol", "Bucket", "Shares", "WACC", "Buy date", "Price", "Value", "Gain %", "Net if sold today"],
+        ...rows.map((r) => [r.sym, r.bucket || "", r.qty, r.wacc, r.date || "", r.price ?? "", r.value ?? "", r.pl ?? "", r.net ?? ""])]);
+    }
     else if (b.id === "pf-del") { if (PF.length === 1) PF[0].h = []; else { PF = PF.filter((x) => x.id !== activePF); activePF = PF[0].id; } savePF(); holdingsView(el); }
   };
 }
@@ -236,18 +265,23 @@ function journalView(el, msg = "") {
   <p class="lede">Each sale is matched first-in, first-out, charged every cost and the gains tax for its holding period, and set against the average NEPSE stock over exactly the same days.</p>
   ${n ? `<p class="small mute">${n < 30 ? `${n} trade${n > 1 ? "s are" : " is"} too few to tell skill from luck; wait for about 30.` : "Thirty or more trades: enough to start reading the difference, still not proof."} Cash dividends are left out on both sides.</p>` : ""}
   ${msg ? `<p class="note">${esc(msg)}</p>` : ""}${r.warn.map((w) => `<p class="note">${esc(w)}</p>`).join("")}
-  ${n ? `<div class="tablewrap"><table><thead><tr><th>Company</th><th>Bought</th><th>Sold</th><th class="n">Days</th><th class="n">Net after costs and tax</th><th class="n">Return</th><th class="n">Average stock, same days</th></tr></thead>
-  <tbody>${r.closed.map((c) => `<tr><td class="sym">${esc(c.sym)}</td><td>${esc(c.buy)}</td><td>${esc(c.sell)}</td><td class="n">${c.days}</td><td class="n ${cls(c.net)}">${fmt(c.net, 0)}</td><td class="n ${cls(c.net)}">${pct(100 * c.net / c.cost, 1)}</td><td class="n ${cls(c.mktNet)}">${c.mktNet == null ? "—" : pct(100 * c.mktNet / c.cost, 1)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+  ${n ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Bought</th><th>Sold</th><th class="n">Days</th><th class="n">Net after costs and tax</th><th class="n">Return</th><th class="n">Average stock, same days</th></tr></thead>
+  <tbody>${r.closed.map((c) => `<tr><td class="sym">${esc(c.sym)}</td><td>${esc(day(c.buy))}</td><td>${esc(day(c.sell))}</td><td class="n">${c.days}</td><td class="n ${cls(c.net)}">${fmt(c.net, 0)}</td><td class="n ${cls(c.net)}">${pct(100 * c.net / c.cost, 1)}</td><td class="n ${cls(c.mktNet)}">${c.mktNet == null ? "—" : pct(100 * c.mktNet / c.cost, 1)}</td></tr>`).join("")}</tbody></table></div>` : ""}
   <h2>Add trades</h2>
   <div class="row"><input id="j-date" type="date" aria-label="Date"><input id="j-sym" aria-label="Company symbol" list="j-syms" placeholder="Symbol" style="width:110px"><datalist id="j-syms">${D.stocks.map((s) => `<option value="${esc(s.sym)}">`).join("")}</datalist>
   <select id="j-side" aria-label="Type"><option value="buy">Buy</option><option value="sell">Sell</option><option value="bonus">Bonus shares</option></select>
   <input id="j-qty" aria-label="Number of shares" type="number" placeholder="Shares" style="width:90px"><input id="j-px" aria-label="Price per share, rupees" type="number" step="any" placeholder="Price" style="width:100px"><button type="button" class="solid" id="j-add">Add</button></div>
+  <p id="j-msg" class="small mute" role="status"></p>
   <details><summary>Paste a broker trade book (date, symbol, buy/sell, quantity, rate)</summary><textarea id="j-imp" aria-label="Paste trades (CSV)" rows="4" placeholder="Trade Date,Symbol,Buy/Sell,Quantity,Rate"></textarea><button type="button" id="j-go">Add these trades</button></details>
-  ${TR.length ? `<details><summary>All ${TR.length} trades entered</summary><div class="tablewrap"><table><tbody>${[...TR].sort((a, b) => b.date.localeCompare(a.date)).map((t) => `<tr><td>${esc(t.date)}</td><td class="sym">${esc(t.sym)}</td><td>${esc(t.side)}</td><td class="n">${fmt(t.qty, 0)}</td><td class="n">${fmt(t.price, 2)}</td><td><button type="button" data-jrm="${esc(t.id)}" aria-label="Remove">×</button></td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
+  ${TR.length ? `<details><summary>All ${TR.length} trades entered</summary><p><button type="button" id="j-csv" class="small">Download CSV</button></p><div class="tablewrap"><table class="cards"><thead><tr><th>Date</th><th>Company</th><th>Type</th><th class="n">Shares</th><th class="n">Price</th><th></th></tr></thead><tbody>${[...TR].sort((a, b) => b.date.localeCompare(a.date)).map((t) => `<tr><td>${esc(day(t.date))}</td><td class="sym">${esc(t.sym)}</td><td>${esc(t.side)}</td><td class="n">${fmt(t.qty, 0)}</td><td class="n">${fmt(t.price, 2)}</td><td><button type="button" data-jrm="${esc(t.id)}" aria-label="Remove">×</button></td></tr>`).join("")}</tbody></table></div></details>` : ""}`;
   el.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "j-add") { const t = { id: uid(), date: $("#j-date").value, sym: $("#j-sym").value.trim().toUpperCase(), side: $("#j-side").value, qty: +$("#j-qty").value, price: +$("#j-px").value }; if (t.side === "bonus") t.price = 100; if (!t.date || !t.sym || !(t.qty > 0) || !(t.price > 0)) return; TR.push(t); saveTR(); journalView(el); }
+    if (b.id === "j-add") { const t = { id: uid(), date: $("#j-date").value, sym: $("#j-sym").value.trim().toUpperCase(), side: $("#j-side").value, qty: +$("#j-qty").value, price: +$("#j-px").value }; if (t.side === "bonus") t.price = 100; if (!t.date || !t.sym || !(t.qty > 0) || !(t.price > 0)) { $("#j-msg").textContent = "Enter date, symbol, shares and price above zero."; return; } TR.push(t); saveTR(); journalView(el, `Added ${t.side} of ${fmt(t.qty, 0)} ${t.sym}.`); }
     else if (b.id === "j-go") { const p = parseTrades($("#j-imp").value); TR.push(...p.trades); saveTR(); journalView(el, `${p.trades.length} trade(s) added.${p.bad.length ? ` ${p.bad.length} line(s) not understood.` : ""}`); }
+    else if (b.id === "j-csv") {
+      downloadCSV(`tattva-${today}-trades.csv`, [["Date", "Symbol", "Type", "Shares", "Price"],
+        ...[...TR].sort((a, b) => b.date.localeCompare(a.date)).map((t) => [t.date, t.sym, t.side, t.qty, t.price])]);
+    }
     else if (b.dataset.jrm) { TR = TR.filter((t) => t.id !== b.dataset.jrm); saveTR(); journalView(el); }
   };
 }
@@ -261,10 +295,10 @@ function reviewView(el) {
   const hold = holdingsAll(), hv = sum(hold, "value"), big = hold.filter((h) => hv && h.value / hv > .25);
   el.innerHTML = `<h1>Monthly review: did my choices beat the average stock?</h1>
   <p class="lede">Fifteen minutes once a month. Compare each bucket with the average stock over the same days, re-read the sheets that are due, and change nothing in a hurry.</p>
-  ${rows.length ? `<div class="tablewrap"><table><thead><tr><th>Bucket</th><th class="n">Trades and positions</th><th class="n">Money in</th><th class="n">My result after costs and tax</th><th class="n">Average stock, same rupees and days</th><th class="n">Difference</th></tr></thead><tbody>
+  ${rows.length ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Bucket</th><th class="n">Trades and positions</th><th class="n">Money in</th><th class="n">My result after costs and tax</th><th class="n">Average stock, same rupees and days</th><th class="n">Difference</th></tr></thead><tbody>
   ${B.filter((b) => b.n).map((b) => `<tr><td>${{ accumulate: "Accumulate", trade: "Trade", none: "No sheet written" }[b.k]}</td><td class="n">${b.n}</td><td class="n">${rs(b.cost)}</td><td class="n ${cls(b.net)}">${rsd(b.net)}</td><td class="n ${cls(b.mkt)}">${rsd(b.mkt)}</td><td class="n ${cls(b.net - b.mkt)}">${rsd(b.net - b.mkt)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small mute">Open positions count at today's price as if sold. Buckets come from your sheets; trades without a sheet are listed apart. If a bucket trails the average stock for two years, owning a broad spread of companies would have served you better.</p>`
-  : `<div class="empty">No trades recorded yet. <a href="#money-journal">Record your trades</a> (or paste them from your broker) and this table will compare each bucket with the average stock over the same days.</div>`}
+  : emptyState({ icon: "chart", title: "No trades recorded yet", text: "Enter each trade or paste them from your broker, and this table will compare each bucket with the average stock over the same days.", action: '<a class="btn solid" href="#money-journal">Record your trades</a>' })}
   <h2>Checklist</h2><ul class="checklist">
     <li>${met.length ? `<b>A condition you wrote is met for ${met.map(([s]) => esc(s)).join(", ")}.</b> Re-read those sheets before anything else. <a href="#money-sheet">Open sheets</a>` : "None of the conditions on your sheets is met."}</li>
     <li>${due.length ? `<b>${due.length} sheet${due.length > 1 ? "s are" : " is"} due:</b> ${due.map(([s]) => esc(s)).join(", ")}. Has what would prove you wrong happened? <a href="#money-sheet">Open sheets</a>` : "No sheet is due for review."}</li>

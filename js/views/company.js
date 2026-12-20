@@ -65,18 +65,18 @@ export function renderCompany(v, sym) {
   const pay = !fin(s.pe) ? "With no profit, there is no P/E to show what you pay for it."
     : `At ${rs(s.price, 1)} you pay Rs ${fmt(s.pe, 1)} for each Rs 1 of last year's profit${fin(s.pe_pct) ? `, ${s.pe_pct <= 33 ? "low" : s.pe_pct >= 67 ? "high" : "middling"} against its own past year-ends (${fmt(s.pe_pct, 0)} of 100, from ${s.pe_n} years)` : ""}.`;
   const out = !fin(s.divyrs) ? "No dividend record is on file."
-    : `It paid real cash in ${s.divyrs} of the last ${s.divn || 5} years${s.taxonly ? `; in ${s.taxonly} more, the "cash" only covered the tax on bonus shares` : ""}${fin(s.dy) && s.dy > 0 ? `. Last year's cash dividend is ${fmt(s.dy, 2)}% of today's price, before the 5% tax` : ""}.`;
+    : `It paid real cash in ${s.divyrs} of the last ${s.divn || 5} years${s.taxonly ? `; in ${s.taxonly} more, the "cash" only covered the tax on bonus shares` : ""}${fin(s.dy) && s.dy > 0 ? `. Last year's cash dividend is ${fmt(s.dy, 2)}% of today's price, before the ${taxPct(TAX.div)} tax` : ""}.`;
   const ride = !fin(s.vol1y) ? `It traded on ${fmt(s.traded1y, 0)}% of market days, too rarely for its swings to be measured fairly.`
     : `A typical year swings about ±${fmt(s.vol1y, 0)}%; its worst fall in the past year was ${pct(s.mdd1y, 1)}${fin(s.dd21) ? `, and ${pct(s.dd21, 1)} in the 2021–22 crash` : ""}. When the average stock moves 1%, it has tended to move ${fmt(s.beta1y, 2)}%.`;
   const t0 = sensibleTicket(), q0 = Math.max(10, Math.round(t0 / (s.price || 1)));
 
   v.innerHTML = `<p class="small"><a href="#find">← Find</a> · ${esc(s.sector)}</p>
   <div class="chead"><div><h1>${esc(s.sym)} <span class="mute">${esc(s.name)}</span></h1>
-  <p class="row"><span class="big">${fmt(s.price, 1)}</span><span class="${cls(s.chg)}">${pct(s.chg, 2)} on the day</span></p>
+  <p class="row"><span class="big">${rs(s.price, 1)}</span><span class="${cls(s.chg)}">${pct(s.chg, 2)} on the day</span></p>
   <p class="small mute">Price of ${day(s.last || D.meta.session)}.${s.fy ? ` Accounts for fiscal year ${esc(s.fy)}` : " No accounts on record"}${D.meta.figures_checked ? `, figures last checked ${day(D.meta.figures_checked)}` : ""}.</p></div>
   <div class="row"><a class="btn" href="#c-${esc(sym)}" id="c-cost">Order cost</a><a class="btn" href="#compare-${esc(sym)}">Compare with…</a><button type="button" id="c-watch" aria-pressed="${watch.includes(sym)}">${watch.includes(sym) ? "★ Watching" : "☆ Watch"}</button>
   <a class="btn" href="#money-sheet?sym=${esc(sym)}">${note ? "Open my sheet" : "Write a before-I-buy sheet"}</a></div></div>
-  ${note ? `<p class="note"><b>Your sheet (${note.bucket === "trade" ? "Trade" : "Accumulate"}, ${esc(note.date)}):</b> ${esc(note.why)} <b>Wrong if:</b> ${esc(note.wrong)}</p>` : ""}
+  ${note ? `<p class="note"><b>Your sheet (${note.bucket === "trade" ? "Trade" : "Accumulate"}, ${esc(day(note.date))}):</b> ${esc(note.why)} <b>Wrong if:</b> ${esc(note.wrong)}</p>` : ""}
 
   <nav class="jump">${["Earns", "Growing", "You pay", "Pays out", "The ride", "Cost to trade"].concat(lender ? ["Loans"] : [], ["Report"]).map((x, i) => `<a href="#c-${esc(sym)}" data-jump="${i}">${x}</a>`).join("")}</nav>
 
@@ -106,14 +106,14 @@ export function renderCompany(v, sym) {
   };
   daily(sym).then((j) => { dd = j; draw(); }).catch(() => ($("#c-chart").innerHTML = '<p class="mute">Daily prices did not load.</p>'));
   v.querySelector("#c-range").addEventListener("click", (e) => { const b = e.target.closest("[data-range]"); if (!b) return; range = b.dataset.range; v.querySelectorAll("#c-range button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
-  v.querySelector(".jump").addEventListener("click", (e) => { const a = e.target.closest("[data-jump]"); if (!a) return; e.preventDefault(); v.querySelectorAll("section.q")[+a.dataset.jump]?.scrollIntoView({ behavior: "smooth" }); });
+  v.querySelector(".jump").addEventListener("click", (e) => { const a = e.target.closest("[data-jump]"); if (!a) return; e.preventDefault(); v.querySelectorAll("section.q")[+a.dataset.jump]?.scrollIntoView({ block: "start" }); });
   v.querySelector(".readlist").addEventListener("change", (e) => {
     const t = e.target.dataset.read; if (!t) return;
     const all = store.get("tattva.v2.read", {}), set = new Set(all[sym] || []);
     e.target.checked ? set.add(t) : set.delete(t); all[sym] = [...set]; if (!all[sym].length) delete all[sym];
     store.set("tattva.v2.read", all);
   });
-  $("#c-cost").addEventListener("click", (e) => { e.preventDefault(); v.querySelector(".ticket")?.scrollIntoView({ behavior: "smooth", block: "center" }); $("#t-qty")?.focus({ preventScroll: true }); });
+  $("#c-cost").addEventListener("click", (e) => { e.preventDefault(); v.querySelector(".ticket")?.scrollIntoView({ block: "center" }); $("#t-qty")?.focus({ preventScroll: true }); });
   $("#c-watch").addEventListener("click", () => {
     let w = store.get("tattva.v1.watch", []); w = w.includes(sym) ? w.filter((x) => x !== sym) : [...w, sym]; store.set("tattva.v1.watch", w);
     $("#c-watch").setAttribute("aria-pressed", w.includes(sym)); $("#c-watch").textContent = w.includes(sym) ? "★ Watching" : "☆ Watch";

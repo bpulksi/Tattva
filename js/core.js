@@ -12,6 +12,20 @@ export const cls = (v) => !fin(v) ? "" : v > 0 ? "up" : v < 0 ? "down" : "";
 export const rs = (v, d = 0) => fin(v) ? "Rs " + fmt(v, d) : "—";
 // A gain or loss in rupees, with its sign and arrow (colour alone never carries the meaning).
 export const rsd = (v, d = 0) => fin(v) ? (v > 0 ? "▲ +" : v < 0 ? "▼ −" : "") + "Rs " + fmt(Math.abs(v), d) : "—";
+// Inline SVG marks for empty states and small explanations; drawn here so no file or font carries an icon.
+const GLYPHS = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/>',
+  compare: '<rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/>',
+  sliders: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+  sheet: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/>',
+  journal: '<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
+};
+export const glyph = (k, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[k] || GLYPHS.search}</svg>`;
+// title, text and action are HTML built by the calling view from escaped values.
+export const emptyState = ({ icon = "search", title = "", text = "", action = "", compact = false }) =>
+  `<div class="empty-state${compact ? " compact" : ""}"><span class="empty-ico" aria-hidden="true">${glyph(icon, compact ? 18 : 22)}</span>${title ? `<h3>${title}</h3>` : ""}<p>${text}</p>${action ? `<div class="empty-actions">${action}</div>` : ""}</div>`;
 export const lakh = (v) => fin(v) ? fmt(v / 1e5, 1) : "—";
 export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const today = iso(new Date());

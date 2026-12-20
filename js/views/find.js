@@ -1,5 +1,5 @@
 // Find: the reader's rules on the left, matching companies on the right, and the past-years test right above them.
-import { $, esc, fin, fmt, pct, cls, lakh, store, uid, day, downloadCSV } from "../core.js";
+import { $, esc, fin, fmt, pct, cls, lakh, store, uid, day, downloadCSV, emptyState } from "../core.js";
 import { D } from "../data.js";
 import { FIELDS, FK, SIGNED, MOVES, GROUPS, STARTS } from "../fields.js";
 import { cfg, saveCfg, setCfg, active, matches, without, describe, runTM, VERDICT, trials, TM_IGNORED, LIQUID } from "../screen.js";
@@ -16,6 +16,9 @@ const VIEWS = {
   Lenders: ["npl", "car", "roe", "pb"],
 };
 let view = store.get("tattva.v2.view", "Overview");
+let customCols = store.get("tattva.v2.customCols", ["price", "pe", "roe", "dy"]).filter((k) => FK[k]);
+if (!customCols.length) customCols = ["price", "pe", "roe", "dy"];
+const viewCols = () => view === "Custom" ? customCols : (VIEWS[view] || VIEWS.Overview);
 let tmCache = { key: "", r: null };
 
 export const cell = (s, k) => {
@@ -34,6 +37,10 @@ export function renderFind(v) {
   rules(); results(); verdict(); bar();
 }
 
+function ruleStat(f, vals) {
+  const pass = vals.filter((v) => (!fin(f.min) || v >= f.min) && (!fin(f.max) || v <= f.max)).length;
+  return `${vals.length} have a value${fin(f.min) || fin(f.max) ? `, ${pass} pass this rule` : ""}`;
+}
 function filterRow(f, i) {
   const opts = GROUPS.map((g) => `<optgroup label="${esc(g)}">${FIELDS.filter((x) => x.g === g).map((x) => `<option value="${x.k}" ${x.k === f.k ? "selected" : ""}>${esc(x.l)}</option>`).join("")}</optgroup>`).join("");
   const vals = D.stocks.map((s) => s[f.k]).filter(fin).sort((a, b) => a - b), q = (p) => vals[Math.floor(p * (vals.length - 1))];
@@ -41,6 +48,7 @@ function filterRow(f, i) {
     <input type="number" step="any" data-i="${i}" data-p="min" value="${fin(f.min) ? f.min : ""}" placeholder="at least" aria-label="At least">
     <input type="number" step="any" data-i="${i}" data-p="max" value="${fin(f.max) ? f.max : ""}" placeholder="at most" aria-label="At most">
     <div class="hbox" id="hist-${i}">${hist(vals, f.min, f.max)}</div>
+    <p class="def" id="hstat-${i}">${ruleStat(f, vals)}</p>
     <p class="def">${esc(FK[f.k].def)}${vals.length ? ` Most companies: ${fmt(q(.1), FK[f.k].d)} to ${fmt(q(.9), FK[f.k].d)}.` : ""}${FK[f.k].tm ? "" : " <i>Not testable on past years.</i>"}</p></div>`;
 }
 
@@ -49,6 +57,7 @@ let picking = false;
 function picker() {
   const used = new Set(cfg.filters.map((f) => f.k));
   return `<div class="picker" role="group" aria-label="Choose a measure"><div class="row"><b>Choose a measure</b><button type="button" id="pick-x">Cancel</button></div>
+  <input type="search" id="pick-q" aria-label="Search measures" placeholder="Search, e.g. dividend, NPL" style="width:100%;margin:6px 0">
   ${GROUPS.map((g) => `<details ${g === GROUPS[0] ? "open" : ""}><summary>${esc(g)}</summary><ul>${FIELDS.filter((x) => x.g === g).map((x) =>
     `<li><button type="button" data-addk="${x.k}"><b>${esc(x.l)}</b>${used.has(x.k) ? ' <span class="small mute">(in use)</span>' : ""}<span class="small mute d">${esc(x.def)}</span></button></li>`).join("")}</ul></details>`).join("")}</div>`;
 }
@@ -85,7 +94,7 @@ const sorted = () => matches().sort((a, b) => {
 // The matching list as a CSV file: raw numbers (not rounded), the data date and the rules in the first line.
 // Text cells that a spreadsheet would run as a formula (= + - @) get a leading apostrophe.
 function csv() {
-  const cols = VIEWS[view] || VIEWS.Overview;
+  const cols = viewCols();
   downloadCSV(`tattva-${D.meta.session}-${view.toLowerCase().replace(/\W+/g, "-")}.csv`, [
     [`Tattva: prices to ${D.meta.session}. Rules: ${describe(cfg)}. Arithmetic only, not advice.`],
     ["Symbol", "Company", "Sector", ...cols.map((k) => FK[k].l)],
@@ -104,20 +113,21 @@ function bar() {
 function results() {
   bar();
   const rows = sorted(), sr = $("#show-res"); if (sr) sr.textContent = `Show ${rows.length} companies`;
-  const cols = VIEWS[view] || VIEWS.Overview, tight = without().sort((a, b) => b.n - a.n)[0];
+  const cols = viewCols(), tight = without().sort((a, b) => b.n - a.n)[0];
   const missing = active().map((f) => ({ k: f.k, n: D.stocks.filter((s) => !fin(s[f.k])).length })).filter((x) => x.n > 20);
   const chips = [...cfg.filters.map((f, i) => (fin(f.min) || fin(f.max)) ? `<button type="button" class="chip on" data-del="${i}" aria-label="Remove rule ${esc(FK[f.k].l)}">${esc(FK[f.k].l)}${fin(f.min) ? " ≥ " + f.min : ""}${fin(f.max) ? " ≤ " + f.max : ""} <span aria-hidden="true">×</span></button>` : "").filter(Boolean),
     ...cfg.sectors.map((s) => `<button type="button" class="chip on" data-sec="${esc(s)}" aria-label="Remove sector ${esc(s)}">${esc(s)} <span aria-hidden="true">×</span></button>`)];
   $("#results").innerHTML = `${chips.length ? `<div class="chips active">${chips.join("")}</div>` : ""}<div class="rhead"><b>${rows.length} of ${D.stocks.length} companies pass</b>${rows.length ? '<button type="button" id="csv" class="small">Download CSV</button>' : ""}
     ${tight && tight.n > rows.length ? `<span class="small mute">Your tightest rule is <b>${esc(FK[tight.k].l)}</b>: without it, ${tight.n} would pass.</span>` : ""}</div>
   ${missing.length ? `<p class="small mute">Companies without a figure for a rule never pass it: ${missing.map((m) => `${esc(FK[m.k].l)} is blank for ${m.n}`).join("; ")}.</p>` : ""}
-  <nav class="viewtabs" aria-label="Columns">${Object.keys(VIEWS).map((k) => `<button type="button" data-view="${esc(k)}" aria-pressed="${k === view}">${esc(k)}</button>`).join("")}</nav>
+  <nav class="viewtabs" aria-label="Columns">${[...Object.keys(VIEWS), "Custom"].map((k) => `<button type="button" data-view="${esc(k)}" aria-pressed="${k === view}">${esc(k)}</button>`).join("")}</nav>
+  ${view === "Custom" ? `<details class="customcols"><summary>Choose columns (${customCols.length} shown)</summary><div class="chips">${FIELDS.map((f) => `<label class="chip"><input type="checkbox" data-ccol="${f.k}" ${customCols.includes(f.k) ? "checked" : ""}> ${esc(f.l)}</label>`).join("")}</div></details>` : ""}
   <label class="sortsel">Sort by <select id="sortsel">${["sym", ...cols].map((k) => `<option value="${k}" ${cfg.sort.k === k ? "selected" : ""}>${k === "sym" ? "Company" : esc(head(k))}</option>`).join("")}</select>
     <button type="button" id="sortdir" aria-label="Reverse the order">${cfg.sort.dir < 0 ? "High to low ↓" : "Low to high ↑"}</button></label>
-  <div class="tablewrap sticky"><table class="res"><thead><tr><th><button type="button" data-sort="sym">Company${cfg.sort.k === "sym" ? (cfg.sort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>
+  ${rows.length ? `<div class="tablewrap sticky"><table class="res"><thead><tr><th><button type="button" data-sort="sym">Company${cfg.sort.k === "sym" ? (cfg.sort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>
   ${cols.map((k) => `<th class="n"><button type="button" data-sort="${k}" title="${esc(FK[k].def)}">${esc(head(k))}${cfg.sort.k === k ? (cfg.sort.dir < 0 ? " ↓" : " ↑") : ""}</button></th>`).join("")}</tr></thead>
-  <tbody>${rows.map((s) => `<tr data-sym="${esc(s.sym)}" tabindex="0"><td><span class="sym">${esc(s.sym)}</span><span class="nm">${esc(s.name)} · ${esc(s.sector)}</span></td>${cols.map((k) => cell(s, k).replace("<td ", `<td data-l="${esc(head(k))}" `)).join("")}</tr>`).join("")
-    || `<tr><td colspan="${cols.length + 1}" class="empty">No company passes. ${tight ? `Loosen <b>${esc(FK[tight.k].l)}</b> first.` : ""}</td></tr>`}</tbody></table></div>
+  <tbody>${rows.map((s) => `<tr data-sym="${esc(s.sym)}" tabindex="0"><td><span class="sym">${esc(s.sym)}</span><span class="nm">${esc(s.name)} · ${esc(s.sector)}</span></td>${cols.map((k) => cell(s, k).replace("<td ", `<td data-l="${esc(head(k))}" `)).join("")}</tr>`).join("")}</tbody></table></div>`
+    : emptyState({ icon: "search", title: `No company passes${active().length ? ` all ${active().length} rule${active().length > 1 ? "s" : ""}` : ""}.`, text: "Loosen a rule or clear a sector to see more companies.", action: active().length ? `<div class="chips" style="justify-content:center">${cfg.filters.map((f, i) => { if (!(fin(f.min) || fin(f.max))) return ""; const n = matches({ ...cfg, filters: cfg.filters.filter((_, j) => j !== i) }).length; return `<button type="button" class="chip" data-del="${i}">Without ${esc(FK[f.k].l)} (${n} pass)</button>`; }).join("")}</div>` : "" })}
   <p class="small mute">Click a company for its page. Hover a column name for what it means. Numbers describe companies; none of them says what to buy.</p>`;
 }
 
@@ -143,7 +153,7 @@ export function onFindClick(e) {
   if (b.dataset.start) { const p = STARTS[+b.dataset.start]; cfg.sectors = [...p.s]; cfg.filters = p.f.map((f) => ({ ...f })); }
   else if (b.dataset.sec) { const s = b.dataset.sec; cfg.sectors = cfg.sectors.includes(s) ? cfg.sectors.filter((x) => x !== s) : [...cfg.sectors, s]; }
   else if (b.dataset.del) cfg.filters.splice(+b.dataset.del, 1);
-  else if (b.id === "add-f") { picking = true; rules(); const f = $(".picker [data-addk]"); if (f) f.focus(); return true; }
+  else if (b.id === "add-f") { picking = true; rules(); $("#pick-q")?.focus(); return true; }
   else if (b.id === "pick-x") { picking = false; rules(); $("#add-f").focus(); return true; }
   else if (b.dataset.addk) { picking = false; cfg.filters.push({ k: b.dataset.addk }); }
   else if (b.id === "clear") { cfg.filters = []; cfg.sectors = []; }
@@ -165,13 +175,31 @@ export function onFindClick(e) {
 }
 export function onFindInput(e) {
   const t = e.target;
+  if (t.dataset && t.dataset.ccol) {
+    const k = t.dataset.ccol;
+    const next = t.checked ? [...new Set([...customCols, k])] : customCols.filter((x) => x !== k);
+    if (!next.length) { t.checked = true; return true; }
+    customCols = next; store.set("tattva.v2.customCols", customCols); results();
+    document.querySelector(".customcols")?.setAttribute("open", "");
+    document.querySelector(`[data-ccol="${k}"]`)?.focus();
+    return true;
+  }
+  if (t.id === "pick-q") {
+    const q = t.value.trim().toLowerCase();
+    for (const d of document.querySelectorAll(".picker details")) {
+      let any = false;
+      for (const li of d.querySelectorAll("li")) { const ok = !q || li.textContent.toLowerCase().includes(q); li.hidden = !ok; if (ok) any = true; }
+      d.hidden = !any; if (q && any) d.open = true;
+    }
+    return true;
+  }
   if (t.id === "sortsel") { cfg.sort = { k: t.value, dir: t.value === "sym" ? 1 : -1 }; saveCfg(); results(); $("#sortsel")?.focus(); return true; }
   if (t.id === "liq") cfg.liquid = t.checked;
   else if (t.dataset && t.dataset.p) {
     const f = cfg.filters[+t.dataset.i]; if (!f) return false;
     f[t.dataset.p] = t.dataset.p === "k" ? t.value : (t.value === "" ? undefined : +t.value);
     if (t.dataset.p === "k") { delete f.min; delete f.max; rules(); }
-    else { const h = $("#hist-" + t.dataset.i); if (h) h.innerHTML = hist(D.stocks.map((s) => s[f.k]), f.min, f.max); }
+    else { const vals = D.stocks.map((s) => s[f.k]).filter(fin); const h = $("#hist-" + t.dataset.i); if (h) h.innerHTML = hist(vals, f.min, f.max); const st = $("#hstat-" + t.dataset.i); if (st) st.textContent = ruleStat(f, vals); }
   }
   else return false;
   saveCfg(); results(); verdict(); return true;
@@ -179,7 +207,7 @@ export function onFindInput(e) {
 
 // ---------------------------------------------------------------- the full test page
 export function renderTest(v) {
-  if (!active().length && !cfg.sectors.length) { v.innerHTML = `<h1>Test your rules on past years</h1><p class="lede">There are no rules to test yet.</p><a class="btn solid" href="#find">Write rules first</a>`; return; }
+  if (!active().length && !cfg.sectors.length) { v.innerHTML = `<h1>Test your rules on past years</h1><p class="lede">There are no rules to test yet.</p>${emptyState({ icon: "sliders", title: "Write a rule first", text: "Each rule is tested on every October since 2017, after costs and tax, against random portfolios.", action: '<a class="btn solid" href="#find">Write rules first</a>' })}`; return; }
   const r = runTM(cfg), tried = trials(cfg), [t, d] = VERDICT[r.verdict];
   const ign = active().filter((f) => TM_IGNORED.includes(f.k));
   v.innerHTML = `<p class="small"><a href="#find">← Back to my rules</a></p>
@@ -198,9 +226,9 @@ export function renderTest(v) {
   <div class="legend"><span><i style="background:var(--ink)"></i>Rs 100 in the rules</span><span><i style="background:var(--basket)"></i>Rs 100 in every eligible company</span></div>
   <div class="fig" id="tm-chart"></div>
   <h2>Year by year</h2><div class="tablewrap"><table class="cards"><thead><tr><th>From</th><th>To</th><th class="n">Picked</th><th class="n">Rules</th><th class="n">All eligible</th><th class="n">Random, median</th></tr></thead>
-  <tbody>${r.periods.map((p) => `<tr><td>${esc(p.start)}</td><td>${esc(p.end)}</td><td class="n">${p.n} of ${p.uni}${p.valid ? "" : " ⚠"}</td><td class="n ${cls(p.screen)}">${pct(p.screen, 1)}</td><td class="n ${cls(p.basket)}">${pct(p.basket, 1)}</td><td class="n">${pct(p.rmed, 1)}</td></tr>`).join("")}</tbody></table></div>
+  <tbody>${r.periods.map((p) => `<tr><td>${esc(day(p.start))}</td><td>${esc(day(p.end))}</td><td class="n">${p.n} of ${p.uni}${p.valid ? "" : " ⚠"}</td><td class="n ${cls(p.screen)}">${pct(p.screen, 1)}</td><td class="n ${cls(p.basket)}">${pct(p.basket, 1)}</td><td class="n">${pct(p.rmed, 1)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small mute">⚠ fewer than 40 eligible companies or 5 picks that year: too few to mean much. Eligible means a price, a median day of Rs 5 lakh or more over three months and a published report, as known then. Random portfolios never hold the same company twice.</p>
-  <details><summary>Which companies the rules picked each year</summary>${r.periods.map((p) => `<p class="small"><b>${esc(p.start)}:</b> ${p.picks.map(esc).join(", ") || "none"}</p>`).join("")}</details>
+  <details><summary>Which companies the rules picked each year</summary>${r.periods.map((p) => `<p class="small"><b>${esc(day(p.start))}:</b> ${p.picks.map(esc).join(", ") || "none"}</p>`).join("")}</details>
   <h2>What this cannot tell you</h2><ul class="small mute">${D.meta.limits.map((l) => `<li>${esc(l)}</li>`).join("")}<li>About nine years of one market, and the early years had far fewer companies. Rules that held here can fail from here.</li><li>Gains tax uses today's long-term rate in every year.</li></ul>`;
   lineChart($("#tm-chart"), [{ v: r.gs, c: "var(--ink)", w: 2.5, n: "Your rules" }, { v: r.gb, c: "var(--basket)", w: 2, dash: 1, n: "All eligible" }], r.labels.map((x) => x === "start" ? "Oct 17" : x.slice(2, 7)), (x) => fmt(x, 0), { full: r.labels.map((x) => x === "start" ? "Start, Oct 2017" : day(x)) });
 }
