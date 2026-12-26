@@ -10,7 +10,7 @@
     { "d": "2026-11-05", "t": "The accumulation list against the average stock", "status": "running", "live": "forward",
       "v": "Forward from the 4 Nov 2026 close, one session at a time. Each session is stored once and never recomputed. No conclusion before a full year." },
     { "d": "2026-10-01", "t": "Claude's paper desk", "status": "running", "live": "paper",
-      "v": "Paper only, with written rules: a trade on unusual trading activity ends at −8%, at +15% or after 30 sessions. No verdict before 30 closed trades." },
+      "v": "Paper only, with written rules: a trade on unusual trading activity ends at −8%, at +15% or after 30 sessions. No verdict before 30 closed trades. Corrected on 26 Dec 2026: a bonus or rights issue no longer counts as a fall." },
     { "d": "2026-09-27", "t": "Waiting for a dip before each monthly purchase", "status": "failed",
       "v": "Ten years, 210 companies: waiting cost about 0.44% per purchase against buying on the day the money arrived. Two of five predictions held; the one that mattered did not.",
       "link": "#learn-research-dip" },

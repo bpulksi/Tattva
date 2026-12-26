@@ -2,7 +2,7 @@
 // Everything here is kept in this browser only.
 import { $, esc, fin, fmt, pct, cls, rs, store, uid, today, daysSince, tradeCost, sellNow, breakeven, netAfter, taxRate, TAX, taxPct, sensibleTicket, iso, day, rsd, downloadICS, downloadText, downloadCSV, emptyState } from "../core.js";
 import { D, S, idxOn, isPublic } from "../data.js";
-import { renderCosts } from "./public.js";
+import { renderCosts, renderIssue } from "./public.js";
 
 // ---------------------------------------------------------------- state
 export const plan = () => ({ monthly: 0, fund: false, debt: false, trade: 10, ...store.get("tattva.v2.plan", {}) });
@@ -92,14 +92,14 @@ function runJournal(trades) {
 const sum = (xs, k) => xs.reduce((a, x) => a + (x[k] || 0), 0);
 
 // ---------------------------------------------------------------- views
-const ALL = [["money", "Plan"], ["money-sheet", "Before I buy"], ["money-costs", "Costs"], ["money-holdings", "Holdings"], ["money-journal", "Trades"], ["money-review", "Monthly review"], ["money-backup", "Backup"]];
+const ALL = [["money", "Plan"], ["money-sheet", "Before I buy"], ["money-costs", "Costs"], ["money-issue", "Bonus and rights"], ["money-holdings", "Holdings"], ["money-journal", "Trades"], ["money-review", "Monthly review"], ["money-backup", "Backup"]];
 // The public edition has no prices, so it keeps the tabs that run on the reader's own numbers only.
-const PUBLIC_TABS = new Set(["money", "money-sheet", "money-costs", "money-backup"]);
+const PUBLIC_TABS = new Set(["money", "money-sheet", "money-costs", "money-issue", "money-backup"]);
 export function renderMoney(v, h) {
   const TABS = isPublic() ? ALL.filter(([k]) => PUBLIC_TABS.has(k)) : ALL;
   const tab = TABS.find(([k]) => k === h) ? h : "money";
   v.innerHTML = `<nav class="subtabs" aria-label="My money">${TABS.map(([k, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav><div id="mbody"></div>`;
-  ({ money: planView, "money-sheet": sheetView, "money-costs": renderCosts, "money-holdings": holdingsView, "money-journal": journalView, "money-review": reviewView, "money-backup": backupView })[tab]($("#mbody"));
+  ({ money: planView, "money-sheet": sheetView, "money-costs": renderCosts, "money-issue": renderIssue, "money-holdings": holdingsView, "money-journal": journalView, "money-review": reviewView, "money-backup": backupView })[tab]($("#mbody"));
 }
 
 function planView(el) {

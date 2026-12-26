@@ -3,6 +3,7 @@
 import { $, esc, fin, fmt, pct, cls, rs, day, TAX, taxPct, emptyState } from "../core.js";
 import { D, S, isPublic } from "../data.js";
 import { lineChart } from "../charts.js";
+import { fairer, CORRECTED } from "./desk.js";
 
 const TABS = [["book", "Overview"], ["book-accumulation", "Accumulation"], ["book-paper", "Paper trades"], ["book-method", "Method & log"]];
 const X = () => D.deskx || null;
@@ -31,8 +32,8 @@ function drawHistory(id, pa) {
 }
 function forwardTable(fv) {
   if (!fv.series.length) return "";
-  return `<details class="book-details"><summary>Every session, stored once (${fv.series.length})</summary><div class="tablewrap"><table class="cards"><thead><tr><th>Session</th><th class="n">The list</th><th class="n">Average stock</th><th class="n">Difference</th><th class="n">Priced ${fmt(fv.f.mos_cut, 0)}%+ under estimate</th></tr></thead><tbody>
-  ${fv.series.map((x) => `<tr><td>${esc(day(x[0]))}</td><td class="n">${pct(x[1], 2)}</td><td class="n">${pct(x[2], 2)}</td><td class="n">${points(x[1] - x[2])}</td><td class="n">${pct(x[3], 2)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  return `<details class="book-details"><summary>Every session, stored once (${fv.series.length}); the sector column is worked out again at each update</summary><div class="tablewrap"><table class="cards"><thead><tr><th>Session</th><th class="n">The list</th><th class="n">Average stock</th><th class="n">Difference</th><th class="n">Its own sectors</th><th class="n">Priced ${fmt(fv.f.mos_cut, 0)}%+ under estimate</th></tr></thead><tbody>
+  ${fv.series.map((x) => `<tr><td>${esc(day(x[0]))}</td><td class="n">${pct(x[1], 2)}</td><td class="n">${pct(x[2], 2)}</td><td class="n">${points(x[1] - x[2])}</td><td class="n">${pct(x[4], 2)}</td><td class="n">${pct(x[3], 2)}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
 function sparkSvg(v, r) {
   if (!v || v.length < 2) return "—";
@@ -99,6 +100,7 @@ function overview(el) {
     ${fv.series.length ? `<section class="lab-panel"><p class="kicker">Accumulation experiment · since ${esc(day(f.start))} close</p><h2 class="voice">The list against the average stock</h2>
       <div class="lab-stats"><div><span>The list</span><b>${move(L)}</b></div><div><span>Average stock</span><b>${move(B)}</b></div><div><span>Difference</span><b>${points(L - B)}</b></div><div><span>Sessions</span><b>${esc(String(f.sessions ?? ""))}</b></div></div>
       <div class="fig" id="bk-fwd"></div>
+      ${fairer(f)}
       <p class="small mute">${esc(String(f.sessions ?? ""))} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
       <p class="small"><a href="#book-accumulation">How the list is researched →</a></p></section>` : ""}
     ${pa.since ? `<section class="lab-panel"><p class="kicker">Paper desk · ${pa.first_trade ? `first trade ${esc(day(pa.first_trade))}` : "no trade yet"}</p><h2 class="voice">Paper trades after costs</h2>
@@ -139,6 +141,7 @@ function accumulation(el) {
   ${fv.series.length ? `<section class="lab-panel"><p class="kicker">Forward experiment · every session stored once</p><h2 class="voice">The list against the average stock</h2>
     <div class="lab-stats"><div><span>The list</span><b>${move(L)}</b></div><div><span>Average stock</span><b>${move(B)}</b></div><div><span>Difference</span><b>${points(L - B)}</b></div><div><span>Sessions</span><b>${esc(String(f.sessions ?? ""))}</b></div></div>
     <div class="fig" id="bk-fwd-acc"></div>
+    ${fairer(f)}
     <p class="small mute">${esc(String(f.sessions ?? ""))} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
     ${differ ? `<p class="small note-diff">Held from the start and adjusted for bonus shares, these ${avgList.length} average ${move(avg)}; the experiment reads ${move(L)}. The experiment re-forms the list at every close, so companies that joined or left since the start count there for the sessions they were listed and not here. Both read bonus-adjusted closes since the correction of 15 December 2026.</p>` : ""}
     ${forwardTable(fv)}
@@ -168,6 +171,7 @@ function paper(el) {
     <div class="lab-stats">${paperStats(x, pa)}</div>
     ${hist.length > 1 ? `<div class="fig" id="bk-pnl-paper"></div>` : ""}
     <p class="small mute">${esc(String(pa.closed ?? 0))} of ${esc(String(pa.min_for_verdict ?? 0))} closed trades needed before any verdict.${pa.closed ? ` ${esc(String(pa.wins))} of ${esc(String(pa.closed))} gained; the average closed trade made ${pct(pa.avg_net_pct, 2)} after costs.` : ""} Open trades are valued at the last close, after costs.</p>
+    ${CORRECTED}
     ${hist.length > 1 ? `<details class="book-details"><summary>Every recorded paper session (${hist.length})</summary><div class="tablewrap"><table class="cards"><thead><tr><th>Session</th><th class="n">Return after costs</th><th class="n">Against NEPSE</th><th class="n">Open</th><th class="n">Closed</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${esc(day(h[0]))}</td><td class="n">${pct(h[1], 2)}</td><td class="n">${pct(h[2], 2)}</td><td class="n">${esc(String(h[3]))}</td><td class="n">${esc(String(h[4]))}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
   </section>
   ${sw ? `<h2>Open trades</h2>

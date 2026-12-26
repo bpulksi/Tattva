@@ -5,7 +5,7 @@
 // advice; tools/build_public.py lets out only their allow-listed fields and smoke 8 checks it.
 // On this PC, data/deskx.json adds the full swing and accumulation desks (prices, entries, stops, targets, rupee
 // results on the paper tickets, sparklines, the engine's run health). The public build never carries that file.
-import { esc, fmt, pct, day, fin, emptyState } from "../core.js";
+import { esc, fmt, pct, day, daysSince, fin, emptyState } from "../core.js";
 import { D, S, isPublic } from "../data.js";
 import { lineChart } from "../charts.js";
 import { ARTICLES } from "./learn.js";
@@ -29,6 +29,15 @@ function content() {
 const cls = (v) => fin(v) ? (v > 0 ? "up" : v < 0 ? "down" : "") : "";
 const move = (v, d = 2) => `<span class="${cls(v)}">${pct(v, d)}</span>`;
 const pts = (v) => fin(v) ? `<span class="${cls(v)}">${v > 0 ? "▲ +" : v < 0 ? "▼ −" : ""}${fmt(Math.abs(v), 2)} points</span>` : "—";
+// The list against fairer marks than the average stock (both editions; the Research book shows it too).
+export const fairer = (f) => {
+  const [, L, B, , P] = f.series.at(-1) || [];
+  if (!fin(P)) return "";
+  const lead = L - B, mix = Math.min(P - B, lead);
+  return `<p class="small"><b>A fairer comparison:</b> the other companies in the list's own sectors moved ${move(P)}. Against them the list is at ${pts(L - P)}${fin(f.vs_nepse) ? `, and against the NEPSE index at ${pts(f.vs_nepse)}` : ""}.${lead > 0 && mix > 0 ? ` So about ${fmt(mix, 1)} of its ${fmt(lead, 1)} points over the average stock come from the sectors it sits in, not from the companies picked.` : ""} <span class="mute">Added on 26 December 2026, after the test began; the test itself is still judged against the average stock.</span></p>`;
+};
+// A dated correction stays beside the numbers it changed.
+export const CORRECTED = `<p class="small mute"><b>Corrected 26 December 2026:</b> two trades closed on 22 December are open again. Their companies had issued new shares, which lowers a price without a loss, and the desk had read that as a fall. At the 23 December close this moved the desk's return from −4.46% to −3.06%. The record as first kept is stored.</p>`;
 const SLEEVE = { UNUSUAL: "Unusual trading activity", ACC: "The accumulation list, held", BOOK: "Book-close pair, held" };
 
 export async function renderDesk(v, h) {
@@ -52,7 +61,7 @@ function home(v) {
   <p class="small"><a href="#book">The research book: accumulation list, paper trades and the daily engine log →</a></p>
   ${isPublic() ? "" : health(X)}</header>
   ${X ? today(X, f) : ""}
-  ${note ? `<a class="card link note" href="#desk-${note.slug}">${note.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">This week · ${esc(day(note.d))}</p><h2 class="voice">${esc(note.t)}</h2><p>${esc(note.lede)}</p><span class="small">Read the note →</span></a>` : ""}
+  ${note ? `<a class="card link note" href="#desk-${note.slug}">${note.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">${daysSince(note.d) <= 7 ? "This week" : "Latest weekly note"} · ${esc(day(note.d))}</p><h2 class="voice">${esc(note.t)}</h2><p>${esc(note.lede)}</p><span class="small">Read the note →</span></a>` : ""}
 
   ${X ? swingDesk(X, pa, hist) + accDesk(X, f) + researchDesk(X) : ""}
 
@@ -62,6 +71,7 @@ function home(v) {
     <h3 class="voice">The accumulation list against the average stock</h3>
     <div class="nums"><div><span>The list</span><b>${move(L)}</b></div><div><span>Average stock</span><b>${move(B)}</b></div><div><span>Difference</span><b>${pts(L - B)}</b></div></div>
     <div class="fig" id="dk-fwd"></div>${key("The list", "Average stock")}
+    ${fairer(f)}
     <div class="meter" title="${f.sessions} of about 245 sessions"><i style="width:${Math.min(100, 100 * f.sessions / 245)}%"></i></div>
     <p class="small mute">${f.sessions} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
     <p class="cannot"><b>What this cannot tell you:</b> whether the gap lasts. A few weeks of one market say little; every session is stored once, so this record cannot be rewritten later.</p></article>` : ""}
@@ -72,6 +82,7 @@ function home(v) {
     ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>${key("Return after costs", "Against NEPSE")}` : now ? '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>' : ""}
     <div class="meter" title="${pa.closed} of ${pa.min_for_verdict} closed trades"><i style="width:${Math.min(100, 100 * pa.closed / pa.min_for_verdict)}%"></i></div>
     <p class="small mute">${pa.closed} of ${pa.min_for_verdict} closed trades needed before any verdict.${pa.closed ? ` ${pa.wins} of ${pa.closed} gained; the average closed trade made ${pct(pa.avg_net_pct, 2)} after costs.` : ""} Open trades are valued at the last close, after costs.</p>
+    ${CORRECTED}
     <p class="cannot"><b>What this cannot tell you:</b> how real orders would have filled. A paper trade always gets its price; a thin stock may not.</p></article>` : ""}
   </div>
 
@@ -146,7 +157,7 @@ function swingDesk(X, pa, hist) {
     return `<article class="tcard"><header>${sym(t)}<b>${move(t.net_pct)}</b></header><span class="small mute co">${esc(t.name)}</span>
     <p class="small">${rs(t.pnl_rs)} on a ticket of Rs ${fmt(t.ticket, 0)} · today ${move(t.chg)} · against NEPSE ${pts(t.vs_nepse)}</p>
     ${bar ? `<div class="rbar" role="img" aria-label="Price ${px(t.now)} between the stop at ${px(lo)} and the target at ${px(hi)}; bought at ${px(t.entry)}"><i class="entry" style="left:${at(t.entry)}%"></i><i class="now ${t.now >= t.entry ? "up" : "down"}" style="left:${at(t.now)}%"></i></div>
-    <div class="rlab small mute"><span>Stop ${px(lo)}</span><span>Bought ${px(t.entry)} · now ${px(t.now)}</span><span>Target ${px(hi)}</span></div>` : ""}
+    <div class="rlab small mute"><span>Stop ${px(lo)}</span><span>Bought ${px(t.entry)} · now ${px(t.now)}</span><span>Target ${px(hi)}</span></div>${t.issued ? '<p class="small mute">New shares were issued since the entry; the stop, entry and target are restated for them.</p>' : ""}` : ""}
     <p class="small mute">Opened ${esc(day(t.opened))} · session ${t.held} · time limit in ${Math.max(0, r.time - (t.held - 1))} more${fin(t.mult) ? ` · turnover was ${fmt(t.mult, 1)}× its median` : ""}</p></article>`;
   };
   return `<section class="desk-sec"><p class="kicker">Claude · paper only · rules frozen ${esc(day(r.frozen))}</p>
@@ -155,6 +166,7 @@ function swingDesk(X, pa, hist) {
   <div class="nums"><div><span>Result so far, after costs</span><b>${rs(sw.pnl_rs)}</b></div><div><span>On Rs ${fmt(sw.placed, 0)} placed</span><b>${move(roi)}</b></div>
   <div><span>Open / closed</span><b>${sw.open.length} / ${closed.length}</b></div><div><span>Closed trades that gained</span><b>${closed.length ? `${wins} of ${closed.length}` : "none closed yet"}</b></div></div>
   ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>${key("Return after costs", "Against NEPSE")}` : '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>'}
+  ${CORRECTED}
   ${glance(sw)}
   <h3>Open trades</h3>
   ${sw.open.length ? `<div class="tgrid">${sw.open.map(card).join("")}</div>` : emptyState({ icon: "chart", text: "No open trades.", compact: true })}

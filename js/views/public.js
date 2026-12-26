@@ -1,7 +1,7 @@
 // The public edition (meta.public): research, methods and the reader's own tools, with no licensed market data.
 // Prices and company figures appear only when NEPSE's data licence is in place; until then the pages that need them
-// say what they will do. Also the cost calculator, which every edition offers under My money.
-import { $, esc, fmt, pct, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays } from "../core.js";
+// say what they will do. Also the cost calculator and the bonus and rights check, which every edition offers under My money.
+import { $, esc, fmt, pct, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays, afterIssue } from "../core.js";
 import { D } from "../data.js";
 
 const WAITS = {
@@ -18,7 +18,7 @@ export function renderLicence(v, what) {
   <p class="lede">${esc(d)}</p>
   <div class="card"><h3>Coming when the data licence is in place</h3>
     <p>This page needs NEPSE's prices and company accounts. NEPSE licenses its data, so Tattva will show them publicly only under that licence. It is being arranged.</p>
-    <p class="small mute">Until then, everything that runs on your own numbers works now: <a href="#money-costs">the cost and tax calculator</a>, <a href="#money">your plan</a>, <a href="#money-sheet">the before-I-buy sheet</a>, and <a href="#learn">the research</a>.</p></div>`;
+    <p class="small mute">Until then, everything that runs on your own numbers works now: <a href="#money-costs">the cost and tax calculator</a>, <a href="#money-issue">the bonus and rights check</a>, <a href="#money">your plan</a>, <a href="#money-sheet">the before-I-buy sheet</a>, and <a href="#learn">the research</a>.</p></div>`;
 }
 
 export function renderHome(v) {
@@ -34,6 +34,7 @@ export function renderHome(v) {
   <ol class="steps">
     <li><a href="#learn">Before you start</a>: emergency fund, no borrowed money, what a realistic year looks like.</li>
     <li><a href="#money">Set your plan</a> and <a href="#money-costs">check what your usual order costs</a>.</li>
+    <li><a href="#money-issue">Check a price drop after a bonus or rights issue</a>: how much was a loss, and how much was only more shares.</li>
     <li><a href="#money-sheet">Fill a sheet before each buy</a>: why, what would prove you wrong, the most you would lose.</li>
     <li><a href="#desk">Read the desk</a> and <a href="#learn-words">the glossary</a>. Every finding says what it cannot tell you.</li>
   </ol>
@@ -79,4 +80,38 @@ export function renderCosts(el) {
     $("#k-out").innerHTML = "<ul>" + L.filter(Boolean).map((x) => `<li>${x}</li>`).join("") + "</ul>";
   };
   ["k-side", "k-qty", "k-px", "k-wacc", "k-date"].forEach((id) => $("#" + id).addEventListener("input", sync)); sync();
+}
+
+// Was a drop on a bonus or rights day a loss? The reader's own numbers only: no market data needed.
+export function renderIssue(el) {
+  el.innerHTML = `<h1>Did a bonus or rights issue cost you money?</h1>
+  <p class="lede">On the day a share trades without its bonus or rights, the exchange lowers the price to match the new number of shares. A chart that is not adjusted shows it as a crash. Type the numbers to see what really changed.</p>
+  <div class="ticket form"><div class="row"><label>Last close before that day (Rs) <input id="i-close" type="number" min="0" step="any" value="600" style="width:110px"></label>
+    <label>Bonus shares (%) <input id="i-bonus" type="number" min="0" step="any" value="10" style="width:90px"></label>
+    <label>Rights shares (%) <input id="i-rights" type="number" min="0" step="any" value="0" style="width:90px"></label></div>
+    <div class="row"><label>Price now (Rs) <input id="i-now" type="number" min="0" step="any" value="540" style="width:110px"></label>
+    <label>Shares you held <input id="i-qty" type="number" min="1" value="100" style="width:100px"></label></div>
+    <div id="i-out" role="status"></div></div>
+  <h2>How it works</h2>
+  <ul><li><b>Bonus.</b> A 10% bonus turns 100 shares into 110. The same company is spread over more shares, so each is worth less and the holding is worth the same.</li>
+  <li><b>Rights.</b> You may buy new shares at a set price, usually Rs 100. A 1:0.5 issue is 50%. The reset counts what you would pay in.</li>
+  <li><b>Your records.</b> An old buying price, stop or chart must be restated the same way, or it shows a loss that never happened. This desk <a href="#book-paper">made that mistake itself</a>.</li></ul>
+  <p class="cannot"><b>What this cannot tell you:</b> whether the issue was a good idea, or where the price goes next. A cash dividend is not counted. The bonus sum matched the exchange's own reset to the paisa in all 23 bonus issues checked; only one rights issue has been checked, and it came within 0.1%, so treat a rights answer as close, not exact.</p>`;
+  const sync = () => {
+    const [c, b, r, now, n] = ["close", "bonus", "rights", "now", "qty"].map((k) => +$("#i-" + k).value || 0), out = $("#i-out");
+    if (!(c > 0 && b >= 0 && r >= 0 && b + r > 0)) { out.innerHTML = '<p class="mute">Enter the last close and a bonus or rights percentage.</p>'; return; }
+    if (r > 0 && c <= 100) { out.innerHTML = '<p class="mute">The share trades at or under Rs 100, so new shares at Rs 100 cost as much as the market or more. This check does not cover that case.</p>'; return; }
+    const x = afterIssue(c, b, r), L = [`The exchange restarts the price from ${r ? "about " : ""}<b>${rs(x, 2)}</b> instead of ${rs(c, 2)}. That fall of ${fmt(100 * Math.abs(x / c - 1), 1)}% is arithmetic, not a market move.`];
+    if (now > 0) {
+      L.push(`An app that ignores the issue shows <b>${pct(100 * (now / c - 1), 1)}</b>. The real change is <b>${pct(100 * (now / x - 1), 1)}</b>.`);
+      if (n > 0) {
+        const more = n * (b + r) / 100, paid = n * r, all = Math.round(10 * (n + more)) / 10;   // rights at Rs 100 a share: n * r% * 100
+        L.push(`${fmt(n, 0)} shares become ${fmt(all, all % 1 ? 1 : 0)}${r ? `, after paying ${rs(paid)} for the rights` : ""}: worth ${rs((n + more) * now)} now, against ${rs(n * c + paid)} ${r ? "for the old holding plus that payment" : "before"}.`);
+      }
+    }
+    if (r > 0) L.push(`Rights only protect you if you use them. A holder who does not apply loses about ${rs(c - x * (1 + b / 100), 2)} for each share held.`);
+    if (b > 0) L.push(`Dividend tax of ${taxPct(TAX.div)} is still due on the Rs 100 face value of each bonus share.`);
+    out.innerHTML = "<ul>" + L.map((t) => `<li>${t}</li>`).join("") + "</ul>";
+  };
+  ["close", "bonus", "rights", "now", "qty"].forEach((k) => $("#i-" + k).addEventListener("input", sync)); sync();
 }

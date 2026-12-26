@@ -58,6 +58,9 @@ export const comm = (a) => { for (const [c, r] of TIERS) if (a <= c) return Math
 export const tradeCost = (a) => comm(a) + a * SEBON + DP;
 export const taxRate = (days) => days > 365 ? TAX.long : TAX.short;
 
+// The exchange's reset price on a bonus or rights ex-day, from the last close before it: the holder's value spread over
+// more shares, plus what a rights holder pays in. `bonus` and `rights` in percent of shares held; smoke 6e has the cases.
+export const afterIssue = (close, bonus, rights, par = 100) => (close + par * rights / 100) / (1 + (bonus + rights) / 100);
 export function sellNow(price, qty, wacc, days) {
   const a = price * qty, c = tradeCost(a), basis = wacc * qty, gain = a - basis - c;
   const tax = Math.max(gain, 0) * taxRate(days);
