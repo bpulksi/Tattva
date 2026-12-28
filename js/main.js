@@ -1,5 +1,5 @@
 // Router and global events. Five places: Today, Find, Company pages, My money, Learn.
-import { $, $$, esc, day, store } from "./core.js";
+import { $, $$, esc, day, store, closedDays } from "./core.js";
 import { D, S, load, whenHistory, hasHistory, isPublic } from "./data.js";
 import { renderHome, renderLicence } from "./views/public.js";
 import { renderToday } from "./views/today.js";
@@ -109,6 +109,11 @@ $("#theme-btn")?.addEventListener("click", () => {
 load((n) => ($("#asof").textContent = `Loading… ${Math.round(n / 1024)} KB`))
   .then(() => {
     $("#asof").textContent = isPublic() ? `Research edition · rules as of ${day(D.meta.built.slice(0, 10))}` : `Prices to ${day(D.meta.session)}`;
+    const shut = closedDays(D.meta.closed);
+    if (shut) {
+      $("#asof").textContent += ` · exchange closed ${shut}`;
+      $("#asof").title = [...new Set(D.meta.closed.map((c) => c.reason))].join("; ");
+    }
     if (isPublic()) {   // no prices: the first tab is a welcome page, and there is no company search
       $(".search").hidden = true;
       const home = $('[data-place="today"]'); if (home) home.lastChild.textContent = "Home";

@@ -35,6 +35,15 @@ export const day = (s) => {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ""); if (!m) return s || "—";
   return m[3] ? `${+m[3]} ${MON[+m[2] - 1]} ${m[1]}` : `${MON[+m[2] - 1]} ${m[1]}`;   // "2026-12" -> "Dec 2026"
 };
+// Weekdays the exchange was shut since the last session, as "24 and 25 Dec"; "" when there were none.
+export const closedDays = (closed) => {
+  const by = {};
+  for (const c of closed || []) (by[c.date.slice(0, 7)] ||= []).push(+c.date.slice(8, 10));
+  return Object.keys(by).sort().map((m) => {
+    const d = by[m].sort((a, b) => a - b);
+    return `${d.length > 1 ? `${d.slice(0, -1).join(", ")} and ${d.at(-1)}` : d[0]} ${MON[+m.slice(5) - 1]}`;
+  }).join(", ");
+};
 export const uid = () => Math.random().toString(36).slice(2, 9);
 export const median = (xs) => { const v = xs.filter(fin).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
 export const avg = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
