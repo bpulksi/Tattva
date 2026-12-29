@@ -114,8 +114,9 @@ load((n) => ($("#asof").textContent = `Loading… ${Math.round(n / 1024)} KB`))
       $("#asof").textContent += ` · exchange closed ${shut}`;
       $("#asof").title = [...new Set(D.meta.closed.map((c) => c.reason))].join("; ");
     }
-    if (isPublic()) {   // no prices: the first tab is a welcome page, and there is no company search
+    if (isPublic()) {   // no prices: the first tab is a welcome page, and there is no company search or Find
       $(".search").hidden = true;
+      $('[data-place="find"]').hidden = true;   // its page only says "coming later"; #find still opens it
       const home = $('[data-place="today"]'); if (home) home.lastChild.textContent = "Home";
     }
     $("#qlist").innerHTML = D.stocks.map((s) => `<option value="${esc(s.sym)}">${esc(s.name)}</option>`).join("");

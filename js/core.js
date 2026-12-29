@@ -45,7 +45,7 @@ export const closedDays = (closed) => {
   }).join(", ");
 };
 export const uid = () => Math.random().toString(36).slice(2, 9);
-export const median = (xs) => { const v = xs.filter(fin).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+export const median = (xs) => { const v = xs.filter(fin).sort((a, b) => a - b); const k = v.length >> 1; return v.length ? (v.length % 2 ? v[k] : (v[k - 1] + v[k]) / 2) : null; };
 export const avg = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
 export const daysSince = (d) => d ? Math.round((new Date(today) - new Date(d)) / 864e5) : null;
 
@@ -91,6 +91,9 @@ export function netAfter(inv, g, days) {
   const paid = inv + tradeCost(inv), end = inv * (1 + g), got = end - tradeCost(end), gain = got - paid;
   return gain - Math.max(gain, 0) * taxRate(days);
 }
+// A year of fees when `money` sits in `names` equal holdings and each is sold and replaced `rounds` times: no price
+// change and no tax, so it is the least that trading this often costs.
+export const oftenCost = (money, names, rounds) => 2 * rounds * names * tradeCost(money / names);
 export function addTradingDays(n) {        // Mon-Fri; exchange holidays are not known here
   const d = new Date(); let k = 0;
   while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() > 0 && d.getDay() < 6) k++; }

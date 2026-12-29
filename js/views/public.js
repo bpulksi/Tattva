@@ -1,7 +1,7 @@
 // The public edition (meta.public): research, methods and the reader's own tools, with no licensed market data.
 // Prices and company figures appear only when NEPSE's data licence is in place; until then the pages that need them
 // say what they will do. Also the cost calculator and the bonus and rights check, which every edition offers under My money.
-import { $, esc, fmt, pct, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays, afterIssue } from "../core.js";
+import { $, esc, fmt, pct, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays, afterIssue, oftenCost } from "../core.js";
 import { D } from "../data.js";
 
 const WAITS = {
@@ -21,17 +21,43 @@ export function renderLicence(v, what) {
     <p class="small mute">Until then, everything that runs on your own numbers works now: <a href="#money-costs">the cost and tax calculator</a>, <a href="#money-issue">the bonus and rights check</a>, <a href="#money">your plan</a>, <a href="#money-sheet">the before-I-buy sheet</a>, and <a href="#learn">the research</a>.</p></div>`;
 }
 
+// How often a share is sold and replaced in a year, in the words the home page uses.
+const HOLD = [[52, "a week"], [12, "a month"], [4, "3 months"], [1, "a year"]];
+
+function oftenTool() {
+  let rounds = 12;
+  const sync = () => {
+    const m = +$("#o-money").value || 0, n = Math.round(+$("#o-names").value || 0), out = $("#o-out");
+    if (!(m >= 1000 && n >= 1 && n <= 50)) { out.innerHTML = '<p class="mute">Enter at least Rs 1,000 and between 1 and 50 companies.</p>'; return; }
+    const c = oftenCost(m, n, rounds), y = oftenCost(m, n, 1), p = 100 * c / m;
+    out.innerHTML = `<p class="often-big"><b>${rs(c)}</b> a year in fees</p>
+      <p>That is <b>${fmt(p, 1)}%</b> of your money. Your shares must rise about that much every year before you are ahead.${rounds > 1 ? ` Keeping them a year would cost ${rs(y)}.` : ""}</p>
+      <p class="small mute">Commission, SEBON fee and DP charge at today's rates, for selling each holding and buying another. Gains tax comes on top. It cannot tell you whether your shares will rise. <a href="#money-costs">Work out one order, with tax →</a></p>`;
+  };
+  document.querySelectorAll("[data-hold]").forEach((b) => b.addEventListener("click", () => {
+    rounds = +b.dataset.hold; document.querySelectorAll("[data-hold]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sync();
+  }));
+  ["o-money", "o-names"].forEach((id) => $("#" + id).addEventListener("input", sync)); sync();
+}
+
 export function renderHome(v) {
   const tested = (D.strategies || []).filter((x) => /\d/.test(String(x.ret ?? ""))).length;   // "Not implemented" rows have no result
   v.innerHTML = `<h1>Invest in NEPSE on evidence, not tips</h1>
-  <p class="lede">Tattva is a free research desk for the Nepal Stock Exchange. It never tells you what to buy. It gives you the arithmetic, the history and the costs, so your own decisions are better ones.</p>
+  <p class="lede">Free. No tips, no adverts, no sign-up. Tools and honest tests for the Nepal Stock Exchange.</p>
+  <section class="form often" aria-labelledby="often-h"><h2 id="often-h">What does trading often cost you?</h2>
+    <div class="row"><label>Money in shares (Rs) <input id="o-money" type="number" inputmode="numeric" min="1000" step="1000" value="200000"></label>
+    <label>Different companies <input id="o-names" type="number" inputmode="numeric" min="1" max="50" value="5"></label></div>
+    <div><span id="o-lab">You keep each share for about</span>
+    <div class="row" role="group" aria-labelledby="o-lab">${HOLD.map(([n, l]) => `<button type="button" class="small" data-hold="${n}" aria-pressed="${n === 12}">${l}</button>`).join("")}</div></div>
+    <div id="o-out" role="status"></div></section>
   <div class="cards3">
-    <a class="card link" href="#money-costs"><h3>What a trade really costs</h3><p>Commission, SEBON fee, DP charge and gains tax for any order, at the rates in force today (gains tax ${taxPct(TAX.long)} after a year, ${taxPct(TAX.short)} before, since ${day(TAX.since)}).</p><span class="small">Open the calculator →</span></a>
+    <a class="card link" href="#money-tip"><h3>Got a tip? Check it first</h3><p>From a friend, a group or a video: see in one minute what it leaves out, and which warning signs it carries.</p><span class="small">Check a tip →</span></a>
     <a class="card link" href="#desk"><h3>The desk: research written by Claude</h3><p>${tested} trading strategies, 14 signals and 10 company measures tested on NEPSE's own history after costs; none passed. The rules, the failures and two experiments running now.</p><span class="small">Open the desk →</span></a>
     <a class="card link" href="#money"><h3>A plan you write before the market moves</h3><p>Monthly amount, emergency fund, how much is for trading. Kept only in your browser; nothing is sent anywhere.</p><span class="small">Set your plan →</span></a>
   </div>
   <h2>Start here</h2>
   <ol class="steps">
+    <li><a href="#learn-guess">Guess first</a>: five questions about NEPSE, then what the record says. Two minutes.</li>
     <li><a href="#learn">Before you start</a>: emergency fund, no borrowed money, what a realistic year looks like.</li>
     <li><a href="#money">Set your plan</a> and <a href="#money-costs">check what your usual order costs</a>.</li>
     <li><a href="#money-issue">Check a price drop after a bonus or rights issue</a>: how much was a loss, and how much was only more shares.</li>
@@ -41,6 +67,7 @@ export function renderHome(v) {
   <h2>What this edition shows</h2>
   <p>Research findings, methods, the rules of the market and tools that run on your own numbers. Company prices and accounts come later, when NEPSE's data licence is in place; the pages that need them say so.</p>
   <p class="small mute">Free. No adverts, no tips, no paid groups. Tattva describes companies, costs and history; it will not tell you to buy or sell any security. Nepal's securities regulator has warned the public against people who publicly suggest stocks.</p>`;
+  oftenTool();
 }
 
 // A trade's costs and tax from the price and quantity the reader types: no market data needed.
@@ -114,4 +141,42 @@ export function renderIssue(el) {
     out.innerHTML = "<ul>" + L.map((t) => `<li>${t}</li>`).join("") + "</ul>";
   };
   ["close", "bonus", "rights", "now", "qty"].forEach((k) => $("#i-" + k).addEventListener("input", sync)); sync();
+}
+
+// Somebody sent a tip: what it leaves out, and which signs of a trap it carries. It never judges the share, and
+// nothing ticked is stored. Each row: the tick, then what to say when it is missing (BASICS) or present (SIGNS).
+const SHARESANSAR = "https://www.sharesansar.com/newsdetail/sebon-issues-notice-against-buying-pre-ipo-shares-through-informal-channels-2026-04-26";
+const NEPSETRADING = "https://nepsetrading.com/news/nepse-warns-investors-against-fake-information?lang=en";
+const BASICS = [
+  ["I know the real name of the person who wrote it", "You do not know who is speaking. A person with no name has nothing to lose by being wrong."],
+  ["They say whether they own the share themselves", "They may already own it. Someone who holds a share gains when you buy it, and may be selling to you."],
+  ["It gives a reason I can check in a company report or a NEPSE notice", "There is nothing to check. Ask which report, which page and which date."],
+  ["It says what would prove it wrong", "Nobody has said when this idea has failed, so you would not know when to stop."],
+  ["I can see their old tips, with the ones that lost", "You are seeing only the wins. Anyone who posts enough tips has some that worked."],
+];
+const SIGNS = [
+  ["It tells me to hurry", "Hurry stops you from checking. The exchange is open again on the next trading day."],
+  ["It promises a profit, or says it cannot lose", "Nobody can promise that. Every share can fall."],
+  ["I am asked for a fee, or a part of my profit", "They earn from you even when the tip loses."],
+  ["I am asked for my TMS, MeroShare or bank login, or a code", "Stop here. Never give a login or a code to anyone. If you already did, change the password now and call your broker or bank."],
+  ["I am offered shares before the company's IPO", `Nepal's regulator <a href="${SHARESANSAR}" target="_blank" rel="noopener">warned about this in April 2026</a>: shares sold as "pre-IPO" in chat groups and by message.`],
+  ["A chat group or page uses NEPSE's name or logo", `NEPSE <a href="${NEPSETRADING}" target="_blank" rel="noopener">warned in August 2025</a> about fake pages and groups in its name. Check on NEPSE's own website.`],
+  ["The share trades only a little each day", "A small group can push such a price up, and you may not find a buyer when you want to leave."],
+];
+export function renderTip(el) {
+  const list = (rows, k) => rows.map(([q], i) => `<label class="check"><input type="checkbox" data-${k}="${i}"> <span>${q}</span></label>`).join("");
+  el.innerHTML = `<h1>Got a tip? Check it first</h1>
+  <p class="lede">From a friend, a Facebook group, Telegram or a video. Tick what is true. It takes one minute, and nothing you tick is stored.</p>
+  <div class="form tipform"><fieldset><legend>What the tip tells you</legend>${list(BASICS, "basic")}</fieldset>
+    <fieldset><legend>Warning signs</legend>${list(SIGNS, "sign")}</fieldset></div>
+  <div id="tip-out" role="status"></div>
+  <p class="cannot"><b>What this cannot tell you:</b> whether the share will rise. A tip can pass every line here and still lose money, and Tattva has no view on any share. If you still want to go on, <a href="#money-sheet">write your own reason first</a>.</p>`;
+  const sync = () => {
+    const on = (k, i) => el.querySelector(`[data-${k}="${i}"]`).checked;
+    const miss = BASICS.filter((_, i) => !on("basic", i)), bad = SIGNS.filter((_, i) => on("sign", i));
+    const li = (rows) => `<ul>${rows.map(([, why]) => `<li>${why}</li>`).join("")}</ul>`;
+    $("#tip-out").innerHTML = (bad.length ? `<h2>${bad.length} warning sign${bad.length > 1 ? "s" : ""}</h2>${li(bad)}` : "")
+      + (miss.length ? `<h2>${miss.length} of ${BASICS.length} basics missing</h2>${li(miss)}` : `<h2>All ${BASICS.length} basics are there</h2><p>Now check the reason yourself, in the report or notice it names.</p>`);
+  };
+  el.querySelectorAll("input").forEach((x) => x.addEventListener("input", sync)); sync();
 }

@@ -143,7 +143,7 @@ export function renderToday(v) {
 
   <h2>What ten years of NEPSE data say</h2>
   <div class="cards3">
-    <a class="card link" href="#learn-myths"><h3>Short-term trading lost money</h3><p class="small">Ten strategies and fourteen signals, every cost charged: none beat simply holding.</p></a>
+    <a class="card link" href="#learn-myths"><h3>Short-term trading lost money</h3><p class="small">Nine strategies and fourteen signals, every cost charged: none beat simply holding.</p></a>
     <a class="card link" href="#learn-research-factors"><h3>No single number predicted winners</h3><p class="small">Ten screening measures tested over nine years, after costs: none passed a pre-set bar.</p></a>
     <a class="card link" href="#learn"><h3>Before you start</h3><p class="small">Emergency fund first, never borrow to buy, and what a realistic year looks like.</p></a>
   </div>`;

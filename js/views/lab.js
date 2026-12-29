@@ -165,7 +165,7 @@ function evidence(el) {
   <h2>Other tests to read</h2>
   <div class="lab-grid">
     <a class="card link lab-card" href="#learn-research-factors"><h3>Ten company measures</h3><p class="small mute">P/E, price-to-book, ROE and seven more: none was reliably followed by higher returns.</p><span class="small">Read →</span></a>
-    <a class="card link lab-card" href="#learn-research-ten"><h3>Ten trading strategies</h3><p class="small mute">Breakouts, mean reversion, book closes and volume patterns: all failed after costs.</p><span class="small">Read →</span></a>
+    <a class="card link lab-card" href="#learn-research-ten"><h3>Nine trading strategies</h3><p class="small mute">Breakouts, mean reversion, book closes and volume patterns: none passed after costs.</p><span class="small">Read →</span></a>
     <a class="card link lab-card" href="#desk"><h3>The desk's running record</h3><p class="small mute">Two experiments still running, with their rules, paper trades and what they cannot tell you yet.</p><span class="small">Open the desk →</span></a>
   </div>
   <h2>How to read this table</h2>

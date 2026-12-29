@@ -1,5 +1,5 @@
 // Small dependency-free SVG charts that redraw on resize.
-import { esc, fin, fmt } from "./core.js";
+import { esc, fin, fmt, median } from "./core.js";
 
 let gradSeq = 0;
 // opt.full: full labels for the read-out (axis labels are shortened); series[i].n names a line in the read-out.
@@ -63,7 +63,7 @@ export function lineChart(host, series, labels, yfmt = (v) => fmt(v, 0), opt = {
 export function strip(values, me, d = 1) {
   const v = values.filter(fin).sort((a, b) => a - b); if (v.length < 8 || !fin(me)) return "";
   const lo = v[Math.floor(v.length * .05)], hi = v[Math.floor(v.length * .95)], span = hi - lo || 1;
-  const at = (x) => Math.max(0, Math.min(100, 100 * (x - lo) / span)), med = v[Math.floor(v.length / 2)];
+  const at = (x) => Math.max(0, Math.min(100, 100 * (x - lo) / span)), med = median(v);
   return `<span class="strip" title="Sector median ${fmt(med, d)}"><i class="med" style="left:${at(med)}%"></i><i class="me" style="left:${at(me)}%"></i></span>`;
 }
 
