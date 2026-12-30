@@ -102,11 +102,12 @@ export function renderMoney(v, h) {
   ({ money: planView, "money-tip": renderTip, "money-sheet": sheetView, "money-costs": renderCosts, "money-issue": renderIssue, "money-holdings": holdingsView, "money-journal": journalView, "money-review": reviewView, "money-backup": backupView })[tab]($("#mbody"));
 }
 
+// The form is drawn once and only the heading and the results below it change, while the reader types. Redrawing it on
+// "change" lost the next click: leaving the amount box fires "change" between the press and the release (lesson 69).
 function planView(el) {
-  const p = plan(), t = sensibleTicket(), acc = p.monthly * (1 - p.trade / 100), trd = p.monthly * p.trade / 100;
-  const ready = p.fund && p.debt;
-  el.innerHTML = `<h1>${p.monthly ? `${rs(p.monthly)} a month, ${100 - p.trade}% to keep for years` : "Set your plan: it takes two minutes"}</h1>
-  ${p.monthly ? `<p class="noprint"><button type="button" onclick="print()">Print my plan</button> <span class="small mute">One page to keep by your desk. Printing uses no server; nothing leaves this browser.</span></p><p class="printonly small">Printed ${esc(day(today))} from Tattva. Prices as of ${esc(day(D.meta.session))}.</p>` : ""}
+  const p = plan();
+  el.innerHTML = `<h1></h1>
+  <p class="printonly small">Printed ${esc(day(today))} from Tattva. Prices as of ${esc(day(D.meta.session))}.</p>
   <p class="lede">A plan written down before the market moves is what stops a fall from becoming a panic sale. Nothing here leaves this browser.</p>
   <div class="form">
     <label>How much can you invest each month without touching money you need? <span class="row"><span>Rs</span><input id="p-month" type="number" min="0" step="500" value="${p.monthly || ""}" placeholder="e.g. 20000"></span></label>
@@ -114,8 +115,18 @@ function planView(el) {
     <label class="check"><input type="checkbox" id="p-debt" ${p.debt ? "checked" : ""}> I have no credit-card or personal-loan debt, and I will not borrow to buy shares.</label>
     <label>Share for short-term trading: <b id="p-trade-v">${p.trade}%</b><input id="p-trade" type="range" min="0" max="20" step="5" value="${p.trade}">
       <span class="small mute">Ten years of NEPSE tests found no short-term method that beat holding after costs. If you trade, keep it small and call it tuition.</span></label>
-  </div>
-  ${p.monthly ? `<h2>What the plan means</h2>
+  </div><div id="p-out"></div>`;
+  const save = () => { store.set("tattva.v2.plan", { monthly: Math.max(0, +$("#p-month").value || 0), fund: $("#p-fund").checked, debt: $("#p-debt").checked, trade: +$("#p-trade").value }); planShow(el); };
+  $("#p-month").addEventListener("input", save); $("#p-fund").addEventListener("change", save); $("#p-debt").addEventListener("change", save);
+  $("#p-trade").addEventListener("input", (e) => { $("#p-trade-v").textContent = e.target.value + "%"; save(); });
+  planShow(el);
+}
+function planShow(el) {
+  const p = plan(), t = sensibleTicket(), acc = p.monthly * (1 - p.trade / 100), trd = p.monthly * p.trade / 100;
+  const ready = p.fund && p.debt;
+  el.querySelector("h1").innerHTML = p.monthly ? `${rs(p.monthly)} a month, ${100 - p.trade}% to keep for years` : "Set your plan: it takes two minutes";
+  $("#p-out").innerHTML = p.monthly ? `<h2>What the plan means</h2>
+  <p class="noprint"><button type="button" onclick="print()">Print my plan</button> <span class="small mute">One page to keep by your desk. Printing uses no server; nothing leaves this browser.</span></p>
   ${!ready ? `<p class="note"><b>First things first.</b> ${!p.fund ? "Build the emergency fund before buying shares: a fall in the market and a sudden bill at the same time forces a sale at the worst price. " : ""}${!p.debt ? "Pay off high-interest debt first: it costs more than shares have returned." : ""}</p>` : ""}
   <div class="kpis"><div><b>${rs(acc)}</b><span>a month to <b>Accumulate</b>: companies you mean to hold for years</span></div>
   <div><b>${rs(trd)}</b><span>a month to <b>Trade</b>: the small part you may buy and sell</span></div>
@@ -129,10 +140,7 @@ function planView(el) {
     <li><b>Fill a sheet before every buy.</b> Why you are buying, what would prove you wrong, and the most you accept losing. <a href="#money-sheet">Open the sheet</a></li>
     <li><b>Decide sell rules in advance.</b> Sell when what would prove you wrong happens, not when the price scares you.</li>
     <li><b>Review once a month, change rules once a year.</b> Every October, re-run your rules on <a href="#test">past years</a>.</li>
-  </ol>` : ""}`;
-  const save = () => { store.set("tattva.v2.plan", { monthly: +$("#p-month").value || 0, fund: $("#p-fund").checked, debt: $("#p-debt").checked, trade: +$("#p-trade").value }); planView(el); };
-  $("#p-month").addEventListener("change", save); $("#p-fund").addEventListener("change", save); $("#p-debt").addEventListener("change", save);
-  $("#p-trade").addEventListener("input", (e) => ($("#p-trade-v").textContent = e.target.value + "%")); $("#p-trade").addEventListener("change", save);
+  </ol>` : "";
 }
 
 // Conditions written before buying, checked against the latest data every day. "Met" is a fact about the numbers;
@@ -180,6 +188,7 @@ function sheetView(el) {
     if (!s || !(a > 0)) { $("#n-calc").innerHTML = ""; return; }
     el.querySelectorAll(".conds .lender").forEach((x) => (x.hidden = !(fin(s.npl) || fin(s.car))));
     const q = Math.floor(a / s.price), loss = +$("#n-loss").value;
+    if (q < 1) { $("#n-calc").innerHTML = `<p>That is less than the price of one share of ${esc(s.sym)}, ${rs(s.price, 1)}.</p>`; return; }
     $("#n-calc").innerHTML = `<p>${q} shares of ${esc(s.sym)} at ${rs(s.price, 1)}. Buying costs ${rs(tradeCost(q * s.price), 0)}; the price must rise ${pct(breakeven(q * s.price), 2)} before a sale returns your money.
     ${fin(s.mdd1y) ? ` Its worst fall in the past year was ${pct(s.mdd1y, 1)}: on this order that is about ${rs(Math.abs(s.mdd1y) / 100 * q * s.price)}.` : ""}
     ${loss > 0 ? ` You accept losing ${rs(loss)}, a fall of ${fmt(100 * loss / (q * s.price), 1)}%.` : ""}</p>`;
@@ -328,9 +337,9 @@ function backupView(el) {
   const keys = ourKeys(), size = keys.reduce((n, k) => n + localStorage.getItem(k).length, 0);
   el.innerHTML = `<h1>Back up your notes and plans</h1>
   <p>Your plan, sheets, rules, holdings and trades are kept only in this browser on this device. Tattva has no server copy. Clearing the browser, or a new phone, loses them unless you keep a backup file.</p>
-  <div class="card"><h3>Download a backup</h3><p class="small mute">${keys.length} items, about ${Math.max(1, Math.round(size / 1024))} KB. The file holds your own entries; keep it somewhere private.</p>
+  <div class="card"><h3 aria-level="2">Download a backup</h3><p class="small mute">${keys.length} items, about ${Math.max(1, Math.round(size / 1024))} KB. The file holds your own entries; keep it somewhere private.</p>
     <button type="button" class="solid" id="bk-save" ${keys.length ? "" : "disabled"}>Download backup</button></div>
-  <div class="card"><h3>Restore from a backup</h3><p class="small mute">Replaces the items in the file; anything not in the file stays as it is.</p>
+  <div class="card"><h3 aria-level="2">Restore from a backup</h3><p class="small mute">Replaces the items in the file; anything not in the file stays as it is.</p>
     <input type="file" id="bk-file" aria-label="Backup file to restore" accept=".json,application/json"><p id="bk-msg" class="small" role="status"></p></div>`;
   $("#bk-save").onclick = () => {
     const data = Object.fromEntries(ourKeys().map((k) => [k, localStorage.getItem(k)]));

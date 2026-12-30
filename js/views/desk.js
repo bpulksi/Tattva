@@ -280,14 +280,14 @@ function lists(live) {
   return `<section class="livelists"><p class="kicker">Live experiments · not advice</p><h2 class="voice">Today's lists</h2>
   <p class="small mute">The engine's live lists, shown as the experiments they are. Every rule behind them has failed its test or not yet passed it, and a paper trade is never a real order. Nothing here says to buy, hold or sell.</p>
   <h3>The accumulation list (frozen rules, approved 4 Sep 2026)</h3>
-  <div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Sector</th><th>Business measures</th><th class="n">Price vs the engine's value estimate</th><th class="n">Today</th></tr></thead><tbody>
+  <div class="tablewrap"><table class="cards tight"><thead><tr><th>Company</th><th>Sector</th><th>Business measures</th><th class="n">Price vs the engine's value estimate</th><th class="n">Today</th></tr></thead><tbody>
   ${live.accumulate.map((a) => `<tr><td>${row(a.sym)}</td><td>${esc(a.sector || "")}</td><td>${a.over_bar ? `At the engine's top grade (${fmt(live.bar, 0)} or more)` : `Listed, under the top grade of ${fmt(live.bar, 0)}`}</td>
     <td class="n">${fin(a.mos) ? `${fmt(Math.abs(a.mos), 0)}% ${a.mos >= 0 ? "under" : "over"}` : "—"}</td><td class="n">${move(a.chg ?? S[a.sym]?.chg)}</td></tr>`).join("")}</tbody></table></div>
   <h3>Claude's paper desk, open trades</h3>
-  ${live.paper_open.length ? `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Rule</th><th>Opened</th><th class="n">Sessions held</th><th class="n">Now, after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>
+  ${live.paper_open.length ? `<div class="tablewrap"><table class="cards tight"><thead><tr><th>Company</th><th>Rule</th><th>Opened</th><th class="n">Sessions held</th><th class="n">Now, after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>
   ${live.paper_open.map((t) => `<tr><td>${row(t.sym)}</td><td>${esc(SLEEVE[t.sleeve] || t.sleeve)}</td><td>${esc(day(t.opened))}</td><td class="n">${fin(t.days) ? t.days : "—"}</td><td class="n">${move(t.net_pct)}</td><td class="n">${pts(t.vs_nepse)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small mute">Each ends at −8%, at +15% or after 30 sessions, whichever comes first.</p>` : emptyState({ icon: "chart", text: "No open paper trades.", compact: true })}
-  ${live.paper_closed.length ? `<h3>Closed paper trades</h3><div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Opened</th><th>Closed</th><th class="n">Result after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>
+  ${live.paper_closed.length ? `<h3>Closed paper trades</h3><div class="tablewrap"><table class="cards tight"><thead><tr><th>Company</th><th>Opened</th><th>Closed</th><th class="n">Result after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>
   ${live.paper_closed.map((t) => `<tr><td>${row(t.sym)}</td><td>${esc(day(t.opened))}</td><td>${esc(day(t.closed))}</td><td class="n">${move(t.net_pct)}</td><td class="n">${pts(t.vs_nepse)}</td></tr>`).join("")}</tbody></table></div>` : ""}
   <p class="cannot"><b>What this cannot tell you:</b> what to do. These are experiments with written exit rules; the evidence so far says short-term rules like these did not pay after costs.</p></section>`;
 }

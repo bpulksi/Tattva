@@ -43,11 +43,13 @@ p{margin:0 0 var(--s3);text-wrap:pretty}
 .places a[aria-current]{background:var(--hot-soft);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hot) 32%,transparent)}
 .places a[aria-current] svg{color:var(--hot);opacity:1}
 .search{position:relative;margin-left:auto;display:flex;align-items:center}
+.ne{margin-left:auto;font-size:14px;line-height:1;white-space:nowrap;text-decoration:none;color:var(--ink);padding:9px 13px;border:1px solid var(--line);border-radius:999px}.ne:hover{border-color:var(--hot)}
+.search:not([hidden])~.ne{margin-left:0}
 .search input{width:200px;padding:7px 34px 7px 34px;border-radius:999px}
 .search-ico{position:absolute;left:12px;color:var(--mute);pointer-events:none}
 .search kbd{position:absolute;right:9px;font-family:var(--font-ui);font-size:11px;line-height:1;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:3px 6px;background:var(--soft);pointer-events:none}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.78}
-.asof{font-size:12px;color:var(--mute);white-space:nowrap;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
+.asof{font-size:12px;color:var(--mute);min-width:0;line-height:1.3;text-wrap:balance;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--panel) 70%,transparent)}
 main{max-width:1200px;margin:0 auto;padding:var(--s5) 16px 96px;outline:none}
 .foot{max-width:1200px;margin:0 auto;padding:18px 16px 32px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 
@@ -69,8 +71,8 @@ label.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel
 .chips.active{margin-bottom:var(--s3)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 label.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:var(--s3) 0}
-label.check input{min-height:auto;margin-top:4px;accent-color:var(--hot)}
-label.check input[type=checkbox]{padding:0;box-shadow:none}
+label.check input{min-height:auto;margin-top:1px;accent-color:var(--hot)}
+label.check input[type=checkbox]{padding:0;box-shadow:none;width:20px;height:20px;flex:none}
 
 /* cards and blocks */
 .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);box-shadow:var(--shadow-sm)}
@@ -201,7 +203,7 @@ table.kv td,table.kv th{border-bottom:1px solid var(--soft)}
 
 /* forms */
 .form{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4) var(--s5);max-width:760px;display:grid;gap:var(--s3);box-shadow:var(--shadow-sm)}
-.form>label{display:grid;gap:6px;font-weight:550}
+.form>label:not(.check){display:grid;gap:6px;font-weight:550}
 .form input[type=range]{accent-color:var(--hot);padding:0}
 details{margin:var(--s3) 0}summary{cursor:pointer;font-weight:550}
 
@@ -214,16 +216,16 @@ details{margin:var(--s3) 0}summary{cursor:pointer;font-weight:550}
   .hero-visual{max-width:460px}
 }
 /* Tablet header: the section links move to their own row instead of squeezing one row past the screen. */
-@media (min-width:721px) and (max-width:1100px){
+@media (min-width:720.02px) and (max-width:1240px){
   .top{flex-wrap:wrap;row-gap:6px;padding:8px 16px}
   .brand{order:1}
-  .search{order:2;margin-left:auto}
+  .search,.ne{order:2}
   .asof{order:3}
   .places{order:4;flex-basis:100%;gap:3px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .places::-webkit-scrollbar{display:none}
   .jump{top:100px}
 }
-@media (min-width:981px) and (max-width:1100px){aside.rules{top:112px;max-height:calc(100vh - 128px)}}
+@media (min-width:981px) and (max-width:1240px){aside.rules{top:112px;max-height:calc(100vh - 128px)}}
 @media (max-width:720px){
   /* backdrop-filter makes the header a containing block, which would trap the fixed bottom bar inside it */
   .top{gap:var(--s2);padding:8px 12px;backdrop-filter:none;background:var(--bg)}
@@ -232,7 +234,7 @@ details{margin:var(--s3) 0}summary{cursor:pointer;font-weight:550}
   .search input{width:136px;padding:7px 11px 7px 31px}.search kbd{display:none}.search-ico{left:10px}
   .top{flex-wrap:wrap;row-gap:0}.asof{flex-basis:100%;order:9;white-space:normal;font-size:11px;line-height:1.3;border:0;border-radius:0;padding:2px 0;background:none}
   .places{position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
-  .places a{flex-direction:column;gap:2px;font-size:10.5px;padding:5px 8px;border-radius:12px}
+  .places a{flex-direction:column;gap:2px;font-size:11px;padding:5px 6px;border-radius:12px}
   .places a svg{width:20px;height:20px}
   .places a[aria-current]{box-shadow:none}
   .journey{grid-template-columns:1fr}
@@ -249,7 +251,7 @@ details{margin:var(--s3) 0}summary{cursor:pointer;font-weight:550}
   .kpis b{font-size:22px}
   .kpis span{font-size:12px;line-height:1.4}
   .conds .check{flex-wrap:nowrap;align-items:flex-start}
-  .conds .check input[type=checkbox]{margin-top:4px}
+  .conds .check input[type=checkbox]{margin-top:1px}
   table.cards tr{padding:11px 13px;gap:5px 12px}
   table.cards td:first-child{font-size:15px}
   button,.btn,.chip{min-height:40px}
@@ -322,6 +324,19 @@ h1[tabindex='-1']:focus{outline:none}
   table.cards td[data-l]:not(:first-child)::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:400}
 }
 table.cards td:not(.n){white-space:normal;min-width:110px}
+/* The paper lists on a phone (30 Dec 2026): name and result on one line, the other facts small below, each with its label
+   beside it. One fact a line made 40 rows nine screens long. The cells are found by the label main.js puts on them. */
+@media (max-width:720px){
+  table.cards.tight tr{grid-template-columns:minmax(0,1fr) auto 96px;gap:1px 8px}
+  table.cards.tight td{order:6;grid-column:1/-1;min-width:0;font-size:12.5px}
+  table.cards.tight td[data-l]:not(:first-child)::before{display:inline;margin-right:5px}
+  table.cards.tight td:first-child{order:0;grid-column:1}
+  table.cards.tight td:is([data-l="Now, after costs"],[data-l="Result after costs"],[data-l="Today"]){order:1;grid-column:2/4;text-align:right;align-self:center}
+  table.cards.tight td[data-l="Opened"]{order:2;grid-column:1}
+  table.cards.tight td[data-l="Against NEPSE"]{order:3;grid-column:2/4;text-align:right}
+  table.cards.tight td[data-l="Rule"]{order:4;grid-column:1/3}
+  table.cards.tight td[data-l="Sessions held"]{order:5;grid-column:3;text-align:right}
+}
 /* Public edition (cycle: final): home cards are links; the start list is numbered steps. */
 a.card.link{display:block;color:inherit;text-decoration:none}a.card.link:hover{border-color:var(--hot)}a.card.link span{color:var(--hot)}
 ol.steps li{margin:6px 0}
@@ -425,7 +440,7 @@ table.cards tr.hi td { background: var(--soft, rgba(127, 127, 127, .08)); }
 .lab-control{display:grid;gap:6px;min-width:0}
 .lab-control label{font-size:12.5px;font-weight:600;color:var(--mute)}
 .lab-range{display:flex;align-items:center;gap:10px}
-.lab-range input[type=range]{flex:1;width:100%;accent-color:var(--hot);padding:0;min-height:auto;border:0;background:none;box-shadow:none}
+.lab-range input[type=range]{flex:1;width:100%;accent-color:var(--hot);padding:0;min-height:32px;border:0;background:none;box-shadow:none}
 .lab-range output{min-width:34px;text-align:right;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}
 .lab-action{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px}
 .lab-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--s3);margin:var(--s4) 0}
@@ -507,6 +522,8 @@ table.cards tr.hi td { background: var(--soft, rgba(127, 127, 127, .08)); }
 }
 
 /* Home, public edition: the first tool a visitor can use */
+/* Public home: the tool and the beginner's path side by side when there is room, one after the other on a phone. */
+@media (min-width:981px){.home-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 36px;align-items:start}.home-top h2{margin-top:0}}
 .often{margin-bottom:var(--s5);padding:var(--s4)}.often h2{margin:0;font-size:20px}.often .row:not([role]){display:grid;grid-template-columns:1fr 1fr;max-width:420px}.often label{display:grid;gap:4px;font-size:14px}.often input{width:100%;min-width:0}
 .often [role=group]{display:grid;grid-template-columns:repeat(4,1fr);max-width:420px;gap:6px}
 .often [aria-pressed=true]{background:var(--hot-soft);border-color:var(--hot);font-weight:650}
@@ -515,3 +532,4 @@ table.cards tr.hi td { background: var(--soft, rgba(127, 127, 127, .08)); }
 .guess{padding:var(--s4);max-width:620px}.guess h2{margin:0 0 var(--s3);font-size:20px;line-height:1.35}.guess h2:focus{outline:none}.guess input[type=range]{width:100%;min-height:44px;border:0;background:none;box-shadow:none}
 .guess-big{font-family:var(--font-display);font-size:34px;color:var(--hot);margin:0}.guess button{min-height:44px}
 .guess-bar{position:relative;height:8px;border-radius:8px;background:var(--line);margin:var(--s4) 8px}.guess-bar i{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink)}.guess-bar i.you{background:var(--hot)}
+.kpis span b{display:inline;font:inherit;font-weight:650;letter-spacing:inherit;color:var(--ink,inherit)}  /* a bold word inside the small text, not another big number */

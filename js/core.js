@@ -4,6 +4,7 @@
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+export const latin = (s) => s.replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966);   // ५०० -> 500
 export const fin = (v) => v != null && isFinite(v);
 export const fmt = (v, d = 1) => fin(v) ? Number(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d }) : "—";
 // Up and down carry a sign and an arrow, never colour alone.
@@ -25,7 +26,7 @@ const GLYPHS = {
 export const glyph = (k, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[k] || GLYPHS.search}</svg>`;
 // title, text and action are HTML built by the calling view from escaped values.
 export const emptyState = ({ icon = "search", title = "", text = "", action = "", compact = false }) =>
-  `<div class="empty-state${compact ? " compact" : ""}"><span class="empty-ico" aria-hidden="true">${glyph(icon, compact ? 18 : 22)}</span>${title ? `<h3>${title}</h3>` : ""}<p>${text}</p>${action ? `<div class="empty-actions">${action}</div>` : ""}</div>`;
+  `<div class="empty-state${compact ? " compact" : ""}"><span class="empty-ico" aria-hidden="true">${glyph(icon, compact ? 18 : 22)}</span>${title ? `<h3 aria-level="2">${title}</h3>` : ""}<p>${text}</p>${action ? `<div class="empty-actions">${action}</div>` : ""}</div>`;
 export const lakh = (v) => fin(v) ? fmt(v / 1e5, 1) : "—";
 export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const today = iso(new Date());

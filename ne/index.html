@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>तत्त्व सेयर पाठशाला</title>
+<meta name="description" content="नेपालको सेयर बजार सजिलो नेपालीमा: छोटो वा विस्तृत। हिसाब, शब्दकोश, ठगी चिन्ने अभ्यास र जाँचिएका तथ्य। टिप्स छैन।">
+<meta property="og:title" content="तत्त्व सेयर पाठशाला"><meta property="og:description" content="नेपालको सेयर बजार सजिलो नेपालीमा: छोटो वा विस्तृत। हिसाब, शब्दकोश, ठगी चिन्ने अभ्यास र जाँचिएका तथ्य। टिप्स छैन।"><meta property="og:type" content="website"><meta property="og:locale" content="ne_NP"><meta property="og:url" content="https://bpulksi.github.io/Tattva/ne/"><meta property="og:image" content="https://bpulksi.github.io/Tattva/ne/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3f0a30">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/mukta-ne-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/eczar-ne.woff2" as="font" type="font/woff2" crossorigin>
+<style>[hidden]{display:none!important}img{max-width:100%}
+@font-face{font-family:Mukta;font-weight:400 500;font-display:swap;src:url(fonts/mukta-ne-400.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:600 800;font-display:swap;src:url(fonts/mukta-ne-700.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:400 500;font-display:swap;src:url(fonts/mukta-la-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2190-2212,U+25B2,U+25BC}
+@font-face{font-family:Mukta;font-weight:600 800;font-display:swap;src:url(fonts/mukta-la-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2190-2212,U+25B2,U+25BC}
+@font-face{font-family:Eczar;font-weight:400 800;font-display:swap;src:url(fonts/eczar-ne.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Eczar;font-weight:400 800;font-display:swap;src:url(fonts/eczar-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2190-2212,U+25B2,U+25BC}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170a13);--ink:light-dark(#260b1d,#f9edf4);--mute:light-dark(#6a4d61,#c3a8b9);--soft:light-dark(#f8eef4,#26121f);--line:light-dark(#e6d3de,#43273a);
+--act:light-dark(#8a1763,#ffc038);--act-ink:light-dark(#ffffff,#260b1d);--bar:light-dark(#8a1763,#e06bb4);--plum:#560f41;--plum2:#3f0a30;--mari:#ffb51f;
+--up:light-dark(#0d6b3d,#62ce92);--down:light-dark(#b3261e,#ff8f80);
+--head:"Eczar","Mukta",serif;--body:"Mukta","Noto Sans Devanagari",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--body);overflow-x:clip;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--plum2);z-index:9}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin-inline:auto}
+h1,h2,h3{font-family:var(--head);text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.2vw,58px);line-height:1.16;font-weight:700}
+h2{font-size:clamp(28px,3.5vw,42px);line-height:1.22;font-weight:700;max-width:32ch}
+h3{font-size:21px;line-height:1.3;font-weight:600}
+p{margin:0 0 12px;max-width:66ch;text-wrap:pretty}
+a{color:var(--act);text-underline-offset:3px}
+.lede{font-size:19px;color:var(--mute);margin-top:12px}
+.sm{font-size:14.5px;line-height:1.55;color:var(--mute)}
+.en{font-size:14px;color:var(--mute);font-weight:400;font-family:var(--body)}
+.up{color:var(--up)}.down{color:var(--down)}
+.no{border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.no b{color:var(--ink)}
+:focus-visible{outline:3px solid var(--mari);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:20;background:#fff;color:#260b1d;padding:10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+.btn{background:var(--act);color:var(--act-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700}
+.btn.q{background:none;color:var(--act);border:1.5px solid currentColor}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--plum2);color:#fff}
+.top .in{display:flex;align-items:center;gap:18px;padding-block:8px}
+.top.band{padding-block:0}
+.brand{font:700 20px/1 var(--head);color:#fff;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:9px;min-height:44px}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}.links::-webkit-scrollbar{display:none}
+.links a{flex:none;color:#f1d9e8;text-decoration:none;padding:10px 10px;font-size:15.5px;border-radius:8px}
+.links a:hover{color:#fff;background:#ffffff1f}.links a[aria-current]{color:var(--mari)}
+.links a.go{background:var(--mari);color:#3f0a30;font-weight:700;margin-inline-end:6px;padding-inline:14px}.links a.go:hover{background:#ffc94f;color:#3f0a30}
+.side{display:none}@media(min-width:880px){.links a.go{display:none}.side{display:block;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:7;writing-mode:vertical-rl;background:var(--mari);color:#3f0a30;font-weight:700;font-size:16px;line-height:1.3;text-decoration:none;padding:18px 8px;padding-inline-end:18px;border-radius:12px 0 0 12px;box-shadow:0 2px 12px #0005}.side:hover{background:#ffc94f}}
+/* Below 960 px the section links get their own row: beside the switches only one of the nine could be seen on a phone. */
+@media(max-width:959.98px){html{scroll-padding-top:112px}.top .in{flex-wrap:wrap;justify-content:space-between;gap:0 12px;padding-block:4px}.top .md{margin-inline-start:auto}.links{order:9;flex:1 0 100%}}
+#dg{background:none;border:1px solid #ffffff66;border-radius:9px;color:#fff;padding:2px 12px;font-size:15px;white-space:nowrap}
+
+/* two versions: .p is pro only, .b is brief only */
+#root.brief .p,#root:not(.brief) .b{display:none!important}
+.md{display:flex;border:1px solid #ffffff66;border-radius:10px;overflow:hidden;flex:none}
+.md button{background:none;border:0;color:#f1d9e8;padding:2px 13px;font-size:15.5px;min-height:42px}
+.md button[aria-pressed=true]{background:var(--mari);color:#3f0a30;font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 20px}
+.pick p{grid-column:1/-1;margin:0;font-weight:600;font-size:18px;color:#fff}
+.pick button{text-align:start;border:2px solid #ffffff59;background:none;color:#fff;border-radius:14px;padding:12px 16px;line-height:1.35}
+.pick button b{display:block;font:700 23px/1.3 var(--head)}.pick button span{font-size:15px;color:#f3d8e8}
+.pick button[aria-pressed=true]{border-color:var(--mari);background:var(--plum2)}.pick button[aria-pressed=true] b{color:var(--mari)}
+.key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin:0;padding:0;list-style:none}
+.key li{border-top:2px solid var(--act);padding-top:10px;font-size:16px;line-height:1.4}.key b{display:block;font:700 clamp(24px,2.7vw,34px)/1.2 var(--head);color:var(--bar)}
+.brief .seven{grid-template-columns:repeat(2,minmax(0,1fr))}.brief .seven li{padding:14px 0;align-items:baseline}.brief .seven li:last-child{grid-column:auto}
+.brief .path{gap:18px 36px}.brief .finds{margin-top:0;gap:26px clamp(32px,5vw,72px)}.brief .finds h3{margin-bottom:0}
+.brief .band{padding-block:clamp(32px,4vw,56px)}.brief .hero .band{padding-block:clamp(24px,3.4vw,44px) 0}.brief .top.band{padding-block:0}
+.brief .res2{grid-template-columns:minmax(0,1fr)}.brief .dir{position:static}.brief .dir ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.brief .chat{grid-template-columns:minmax(0,760px)}.brief .hero .say{min-height:0}
+@media(max-width:700px){.brief .dir ul,.key{grid-template-columns:repeat(2,minmax(0,1fr))}.brief .seven{grid-template-columns:minmax(0,1fr)}.brief .seven li{grid-template-columns:7.4em minmax(0,1fr)}.brief .seven strong{font-size:22px}}
+
+/* hero */
+.hero{background:var(--plum);color:#fff}.hero .band{padding-block:clamp(24px,3.4vw,44px) 0}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px clamp(24px,5vw,72px);align-items:center}
+.hero .lede{color:#f3d8e8;max-width:34ch}
+.hero svg.roti{width:100%;height:auto;display:block;grid-row:1/3;grid-column:2;max-height:min(560px,72vh)}
+.cut label{display:flex;justify-content:space-between;align-items:baseline;font-weight:600;font-size:18px}
+.cut output{font:700 30px/1 var(--head);color:var(--mari)}
+input[type=range]{width:100%;height:44px;appearance:none;-webkit-appearance:none;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:var(--trk,#ffffff40)}
+input[type=range]::-moz-range-track{height:8px;border-radius:9px;background:var(--trk,#ffffff40)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--mari);border:4px solid #fff;box-shadow:0 1px 5px #0006}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--mari);border:4px solid #fff}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 12px;padding:0;list-style:none}
+.tri li{border-top:2px solid #ffffff55;padding-top:8px;font-size:15px;line-height:1.35;color:#f3d8e8}
+.tri b{display:block;font:700 clamp(22px,2.5vw,32px)/1.2 var(--head);color:#fff}
+.tri li:last-child{border-color:var(--mari)}.tri li:last-child b{color:var(--mari)}
+.hero .say{color:#f6e3ee;font-size:16px;line-height:1.55;min-height:5em}
+.mala{display:block;width:100%;height:58px;margin-top:10px}
+
+/* seven rules */
+.seven{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin:28px 0 0;padding:0;list-style:none}
+.seven li{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:4px 18px;border-top:1px solid var(--line);padding:18px 0}
+.seven strong{font:700 27px/1.15 var(--head);color:var(--bar)}
+.seven h3{margin-bottom:4px}.seven p{margin:0;font-size:16px;line-height:1.6}
+.seven li:last-child{grid-column:1/-1}
+
+/* market */
+.how{background:var(--soft)}
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:20px 48px;align-items:center;background:var(--plum);color:#fff;border-radius:18px;padding:clamp(18px,3vw,32px);margin:26px 0}
+.now b.st{font:700 32px/1.2 var(--head);display:block;color:var(--mari)}
+.now .sm{color:#f0d3e4;margin:4px 0 0}
+.dayb{position:relative;height:104px}
+.dayb i{position:absolute;top:34px;height:30px;font-style:normal;border-radius:6px}
+.dayb span{position:absolute;font-size:14px;line-height:1.2;white-space:nowrap}
+.dayb em{position:absolute;top:26px;height:46px;width:3px;background:#fff;border-radius:2px}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 36px;margin:26px 0 38px;padding:0;list-style:none;counter-reset:s}
+.path li{counter-increment:s}
+.path h3{display:flex;gap:10px;align-items:center;margin-bottom:5px}.path svg{color:var(--act)}
+.path p{font-size:16px;line-height:1.6;margin:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}
+th,td{text-align:start;padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:14.5px;color:var(--mute);font-weight:600}
+.rules th{font-weight:600;width:27%}.rules td:nth-child(2){font-weight:700}
+.rules td:last-child{color:var(--mute);font-size:15px}
+
+/* calculators */
+.calc{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:24px clamp(24px,4vw,56px);margin-top:26px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.f label{font-size:15px;font-weight:600;line-height:1.35;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
+.f input,.f select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 12px;font-size:18px}
+.f .w{grid-column:1/-1}
+.res .big{font:700 clamp(30px,4vw,46px)/1.15 var(--head);margin:0 0 4px}
+.wf{margin:16px 0 0}
+.wf div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7em;gap:12px;align-items:center;padding:6px 0;font-size:16px}
+.wf span:last-child{text-align:end;font-weight:600;white-space:nowrap}
+.wf i{display:block;height:20px;border-radius:4px;background:var(--bar);min-width:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,72px);margin-top:44px;border-top:1px solid var(--line);padding-top:30px}
+.two h3{margin-bottom:12px}.two .res{margin-top:16px}.two .big{font-size:30px}
+.two input[type=range]{--trk:var(--line)}
+
+/* tests */
+.lab{background:var(--plum);color:#fff;--line:#ffffff38;--mute:#eccfe0;--ink:#fff;--bar:#ffb51f;--act:#ffc038;--up:#7fe0a8;--down:#ffa99c}
+.zero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0 34px;padding:0;list-style:none}
+.zero li{line-height:1.45}.zero b{display:block;font:700 clamp(38px,7vw,84px)/1 var(--head);color:var(--mari);white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(32px,5vw,72px)}
+.dv{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 5em;gap:4px 12px;align-items:center;font-size:15.5px;line-height:1.35;padding:7px 0;border-bottom:1px solid var(--line)}
+.dv .t{position:relative;height:18px}
+.dv .t::before{content:"";position:absolute;left:var(--z);top:-7px;bottom:-7px;border-left:1.5px solid #ffffff99}
+.dv i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:3px}
+.dv b{text-align:end;white-space:nowrap}
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,5vw,72px);margin-top:44px}
+.finds article{border-top:2px solid var(--mari);padding-top:14px}
+.finds strong{font:700 clamp(32px,4.4vw,50px)/1.15 var(--head);display:block}
+.finds h3{margin:4px 0 8px}
+
+/* research */
+.res2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px clamp(28px,5vw,64px);margin-top:30px;align-items:start}
+.five{margin:10px 0 0;padding-inline-start:1.5em}.five li{padding:7px 0 7px 6px;max-width:66ch}.five li::marker{color:var(--bar);font:700 19px var(--head)}
+.dia{list-style:none;margin:12px 0 0;padding:0}
+.dia li{display:grid;grid-template-columns:6.6em minmax(0,1fr) 4.2em;gap:2px 16px;border-top:1px solid var(--line);padding:13px 0}
+.dia time{color:var(--mute);font-size:15px;line-height:1.75}.dia b{font-family:var(--head);font-weight:600;font-size:18.5px;line-height:1.4}
+.dia p{grid-column:2/-1;margin:0;font-size:16px;line-height:1.55}
+.dia i{font-style:normal;font-weight:700;font-size:14.5px;text-align:center;border-radius:99px;line-height:26px;height:26px;border:1.5px solid var(--line);color:var(--mute)}
+.dia i.on{background:var(--mari);border-color:var(--mari);color:#3f0a30}
+.dir{position:sticky;top:84px;background:var(--plum);color:#fff;border-radius:18px;padding:24px;--act:#ffc038;--act-ink:#260b1d;--mute:#eccfe0}
+.dir ul{list-style:none;margin:10px 0 18px;padding:0}.dir li{border-top:1px solid #ffffff38;padding:9px 0}
+.dir li a{font:600 19px/1.4 var(--head);display:inline-block;padding-block:3px}.dir li span{display:block;font-size:15px;line-height:1.5;color:#eccfe0}
+.dir .btn{display:block;text-align:center;text-decoration:none;padding:11px 18px}
+
+/* quiz */
+.chat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px clamp(28px,5vw,72px);margin-top:24px;align-items:start}
+.ph{background:var(--bg);border-radius:22px;padding:clamp(16px,3vw,28px)}
+.bub{background:var(--soft);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:16px 18px;font-size:19px;line-height:1.55;margin:10px 0 16px;min-height:6.4em}
+.ans{display:flex;gap:10px;flex-wrap:wrap}.ans button{flex:1 1 9em}
+.fb{margin-top:14px;min-height:0}.fb b{font-family:var(--head);font-size:21px;display:block}
+.sebon{margin:0;padding:0;list-style:none}.sebon li{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:12px;line-height:1.5}
+.sebon svg{color:var(--act);margin-top:2px}
+
+/* words */
+.words{background:var(--soft)}
+.find{display:flex;gap:10px;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:0 14px;max-width:560px;margin:22px 0 12px}
+.find input{border:0;background:none;outline:0;width:100%;min-height:52px;font-size:18px}
+.find:focus-within{border-color:var(--act)}
+.gs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}.gs::-webkit-scrollbar{display:none}
+.gs button{flex:none;border:1.5px solid var(--line);background:none;border-radius:99px;padding:2px 16px;font-size:15.5px}
+.gs button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--act-ink);font-weight:700}
+#wl{columns:2;column-gap:clamp(28px,5vw,72px);margin:0}
+#wl div{break-inside:avoid;border-top:1px solid var(--line);padding:14px 0}
+#wl dt{font:600 20px/1.3 var(--head)}#wl dd{margin:3px 0 0;font-size:16px;line-height:1.58}
+#wl small{display:block;font-size:14.5px;color:var(--mute);margin-top:3px}
+
+/* ai */
+.ask{margin:24px 0 0;padding:0;list-style:none}
+.ask li{display:grid;grid-template-columns:13em minmax(0,1fr) auto;gap:8px 24px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
+.ask q{quotes:none;font-size:16.5px;line-height:1.55}
+.end{background:var(--plum2);color:#f3d8e8;--act:#ffc038;--mute:#d9b9cb;--line:#ffffff2e}
+.end h2{color:#fff;font-size:28px}.end .cols{margin-top:18px}.end li{margin-bottom:6px}.end ul{padding-inline-start:1.1em;margin:0}
+@media(max-width:880px){.hero .in,.calc,.cols,.finds,.chat,.now,.res2{grid-template-columns:minmax(0,1fr)}.dir{position:static}.hero svg.roti{grid-row:auto;grid-column:1;max-height:none;max-width:440px;margin-inline:auto}.hero .lede{max-width:none}
+.seven{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:repeat(2,minmax(0,1fr))}.ask li{grid-template-columns:minmax(0,1fr) auto}.ask li h3{grid-column:1/-1}}
+@media(max-width:600px){.dia li{grid-template-columns:minmax(0,1fr) 4.2em}.dia time{grid-column:1}.dia b{grid-column:1/-1;grid-row:2}.dia p{grid-column:1/-1}.two,.path{grid-template-columns:minmax(0,1fr)}#wl{columns:1}.seven li{grid-template-columns:minmax(0,1fr)}.wf div{grid-template-columns:7.6em minmax(0,1fr) 6em;gap:8px;font-size:15px}.dv{grid-template-columns:minmax(0,1fr) 5em}.dv .t{grid-column:1/-1;grid-row:2}
+.brand span{display:none}.zero{gap:12px;font-size:15px}
+.stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{display:block;border:0;padding:1px 0;width:auto!important}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div lang="ne" id="root" class="brief">
+<a class="skip" href="#main">मुख्य कुरामा जानुहोस्</a>
+<header class="top band"><div class="in">
+<a class="brand" href="#main" aria-label="तत्त्व सेयर पाठशाला"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffb51f"/><path d="M7.5 22.5 15 9l4.2 7.4 2-3.2 3.8 9.3" fill="none" stroke="#3f0a30" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.6" cy="8.7" r="1.9" fill="#3f0a30"/></svg><span>तत्त्व सेयर पाठशाला</span></a>
+<nav class="links" aria-label="विषय"><a class="go" href="https://bpulksi.github.io/Tattva/">Tattva ↗</a><a href="#suru">सुरु गर्नुअघि</a><a href="#bajar">बजार</a><a href="#hisab">हिसाब</a><a href="#janch">जाँच</a><a href="#tattva">अनुसन्धान</a><a href="#thagi">ठगी</a><a href="#shabda">शब्दकोश</a><a class="p" href="#ai">AI</a></nav>
+<div class="md" role="group" aria-label="कुन संस्करण"><button type="button" data-m="b" aria-pressed="true">छोटो</button><button type="button" data-m="p" aria-pressed="false">प्रो</button></div>
+<button id="dg" type="button" class="k" aria-label="अंक नेपाली वा अंग्रेजीमा देखाउने">123</button>
+</div></header>
+<a class="side" href="https://bpulksi.github.io/Tattva/">Tattva मुख्य साइट</a>
+<main id="main">
+<section class="hero"><div class="band"><div class="in">
+<div><h1>सेयर बजार बुझौँ, नेपालीमै</h1>
+<div class="pick" role="group" aria-label="कसरी पढ्ने"><p>कसरी पढ्नुहुन्छ?</p>
+<button type="button" data-m="b" aria-pressed="true"><b>छोटो</b><span>मुख्य कुरा मात्र, 2 मिनेट</span></button>
+<button type="button" data-m="p" aria-pressed="false"><b>प्रो</b><span>कारण, प्रमाण र सीमासहित</span></button></div>
+<p class="lede p">बोनस सेयर आउँदा भाउ किन घट्छ? सेलरोटी काटेर हेर्नुहोस्। टुक्रा थपिन्छन्, रोटी उत्ति नै रहन्छ।</p></div>
+<svg class="roti" id="roti" viewBox="-250 -250 500 500" role="img" aria-label="टपरीमा राखिएको सेलरोटी, सेयरको संख्याजति टुक्रामा काटिएको"></svg>
+<div class="cut"><label for="bn"><span>कम्पनीले दिएको बोनस</span><output id="bo" for="bn">20%</output></label>
+<input id="bn" type="range" min="0" max="100" step="10" value="20">
+<ul class="tri"><li><b id="b1"></b>तपाईंको सेयर</li><li><b id="b2"></b>एक कित्ताको भाउ</li><li><b id="b3"></b>जम्मा मूल्य</li></ul>
+<p class="say" id="bs" role="status"></p></div>
+</div></div>
+<svg class="mala" aria-hidden="true"><defs><pattern id="ml" width="156" height="58" patternUnits="userSpaceOnUse"><path d="M0 26H156" stroke="#7fae4b" stroke-width="3"/><g id="mg"></g></pattern></defs><rect width="100%" height="58" fill="url(#ml)"/></svg>
+</section>
+
+<section class="band" id="suru"><div class="in">
+<h2><span class="p">धेरै नोक्सानी कम्पनी छान्नुअघि नै भइसक्छ</span><span class="b">सुरु गर्नुअघि 7 कुरा</span></h2>
+<p class="lede p">गुमाउन नमिल्ने पैसा, ऋणको पैसा र कुनै बजारले पुर्‍याउन नसक्ने आशा। पहिले यी सात कुरा मिलाऔँ।</p>
+<ol class="seven">
+<li><strong>6 महिना</strong><div><h3>पहिले आकस्मिक कोष</h3><p class="p">छ महिनाको खर्च बैंकमा राख्नुहोस्। बजार झरेकै बेला अस्पतालको बिल पनि आउन सक्छ। मानिसले सबैभन्दा सस्तोमा बेच्ने बेला त्यही हो।</p></div></li>
+<li><strong class="down">▼ −44.7%</strong><div><h3>ऋण लिएर कहिल्यै नकिन्नुहोस्</h3><p class="p">सन् 2021–22 मा औसत सेयर यति झर्‍यो। मार्जिन ऋण भाउ झर्दा फिर्ता मागिन्छ, अनि सबैभन्दा नराम्रो बेला बेच्नुपर्छ।</p></div></li>
+<li><strong>5 वर्ष</strong><div><h3>सामान्य वर्ष कस्तो हुन्छ, बुझ्नुहोस्</h3><p class="p">सन् 2021 अगस्टको उचाइमा सबै कम्पनीमा बराबर रकम हालेर राखेको भए, बोनस मिलाउँदा पनि 2026 डिसेम्बरमा रु 100 को करिब रु 74 मात्र हुन्थ्यो (नगद लाभांश नजोडी)। तपाईंको योजनाले यस्ता वर्ष पनि धान्नुपर्छ।</p></div></li>
+<li><strong>करिब 1%</strong><div><h3>खर्च पक्का, नाफा अनिश्चित</h3><p class="p">रु 25,000 को सेयर एकपटक किनेर बेच्दा करबाहेक यति खर्च लाग्छ। वर्षमा दस पटक गरे बराबरीमा आउन मात्रै 10% कमाउनुपर्छ।</p></div></li>
+<li><strong>8–10 कम्पनी</strong><div><h3>एउटै डालोमा नराख्नुहोस्</h3><p class="p">फरक–फरक क्षेत्रका कम्पनी, बिस्तारै समय लगाएर। एउटा कम्पनी आधा हुन सक्छ; दसवटै एकैचोटि आधा हुनु दुर्लभ हो।</p></div></li>
+<li><strong>9 मध्ये 0</strong><div><h3>टिप्स ग्रुपले नभएको निश्चितता बेच्छ</h3><p class="p">चलेका नौ किनबेच रणनीति हामीले जाँच्यौँ। खर्च र कर कटाएपछि एउटै पास भएन।</p></div></li>
+<li><strong>रु 1.2–1.5 करोड</strong><div><h3>सेयरबाटै घर चलाउन धेरै पुँजी चाहिन्छ</h3><p class="p">वर्षको 4–5% झिकेर महिनाको रु 50,000 चलाउन यति लगानी चाहिन्छ, नराम्रा वर्षका लागि नगद अलग। धेरैका लागि सेयरले तलबसँगै बिस्तारै सम्पत्ति बनाउँछ, तलबको ठाउँ लिँदैन।</p></div></li>
+</ol>
+<p class="no"><b>यसले के भन्दैन:</b> तपाईंको आफ्नै अवस्था। यी सामान्य तथ्य हुन्, तपाईंका लागि सल्लाह होइनन्।</p>
+</div></section>
+
+<section class="band how" id="bajar"><div class="in">
+<h2>बजार कसरी चल्छ<span class="p">: खातादेखि राफसाफसम्म</span></h2>
+<div class="now"><div><b class="st" id="st"></b><p class="sm" id="st2"></p></div>
+<div><div class="dayb" id="dayb"></div><p class="sm" id="loc"></p></div></div>
+<ol class="path">
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 21l18 0" /> <path d="M3 10l18 0" /> <path d="M5 6l7 -3l7 3" /> <path d="M4 10l0 11" /> <path d="M20 10l0 11" /> <path d="M8 14l0 3" /> <path d="M12 14l0 3" /> <path d="M16 14l0 3" /></svg>बैंक र डिम्याट खाता</h3><p class="p">डिम्याट भनेको सेयर राख्ने विद्युतीय खाता हो। बैंक, मर्चेन्ट बैंक वा ब्रोकरजस्ता डीपी <span class="en">(DP)</span> कहाँ खुल्छ।</p></li>
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12" /> <path d="M20 12v4h-4a2 2 0 0 1 0 -4h4" /></svg>मेरो सेयर र सीआरएन</h3><p class="p">मेरो सेयरमा आफ्नो सेयर देखिन्छ र आईपीओ भरिन्छ। सीआरएन <span class="en">(CRN)</span> बैंकले दिने नम्बर हो, आईपीओ भर्दा चाहिन्छ।</p></li>
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M15 5l0 2" /> <path d="M15 11l0 2" /> <path d="M15 17l0 2" /> <path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2" /></svg>आईपीओ: पहिलो बजार</h3><p class="p">प्रायः कम्तीमा 10 कित्ता, रु 100 का दरले रु 1,000। पैसा बैंकमै रोक्का हुन्छ। धेरै आवेदन परे गोला हालिन्छ; नपरे पैसा फुकुवा हुन्छ।</p></li>
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" /></svg>ब्रोकर र टीएमएस</h3><p class="p">सूचीकृत भइसकेको सेयर दोस्रो बजारमा अरू लगानीकर्तासँग किनबेच हुन्छ। अर्डर ब्रोकरको टीएमएस <span class="en">(TMS)</span> खाताबाट जान्छ।</p></li>
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M7 10h14l-4 -4" /> <path d="M17 14h-14l4 4" /></svg>राफसाफ: दुई कारोबार दिन</h3><p class="p">आज किनेको सेयर र पैसा दुई कारोबार दिनपछि साटिन्छ <span class="k en">(T+2)</span>। शनिबार, आइतबार र बिदा गनिँदैन।</p></li>
+<li><h3><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M5 12l5 5l10 -10" /></svg>बेच्दा: वाक र ईडीआईएस</h3><p class="p">मेरो सेयरमा औसत लागत <span class="en">(WACC)</span> मिलाएर ईडीआईएस <span class="en">(EDIS)</span> बाट सेयर पठाउनुपर्छ। म्याद ब्रोकरसँग सोध्नुहोस्।</p></li>
+</ol>
+<ul class="key b"><li><b>सोम–शुक्र</b>कारोबार हुने दिन</li><li><b>±15%</b>एक दिनमा भाउ बढीमा यति हल्लिन्छ</li><li><b>5%</b>लाभकर; 365 दिन नाघे 3.75%</li><li><b>2 दिन</b>किनेको सेयर हात पर्न</li></ul>
+<div class="p"><h3>अहिलेका नियम, मितिसहित</h3>
+<p class="sm">पुराना लेख र भिडियोमा यीमध्ये धेरै कुरा पुरानै छन्। 2083 पुस 13 (28 डिसेम्बर 2026) मा जाँचिएको।</p>
+<div class="tw"><table class="rules stack"><tbody>
+<tr><th scope="row">कारोबार हुने दिन</th><td>सोमबार–शुक्रबार</td><td>2082 चैतको अन्तिम सातादेखि। पहिले आइतबार–बिहीबार थियो।</td></tr>
+<tr><th scope="row">एक दिनमा भाउ हल्लिने सीमा</th><td>±15%</td><td>2083 वैशाख 7 देखि। पहिले ±10% थियो।</td></tr>
+<tr><th scope="row">पूरा बजार रोकिने</th><td>सूचक ±5% मा 15 मिनेट, ±8% मा दिनभर</td><td>±5% को नियम पहिलो दुई घण्टामा लाग्छ।</td></tr>
+<tr><th scope="row">पुँजीगत लाभकर (व्यक्ति)</th><td>5%; 365 दिन नाघे 3.75%</td><td>2083 असोज 6 देखि। साउनमा 10% र 7.5% पुर्‍याइएको थियो।</td></tr>
+<tr><th scope="row">ब्रोकर कमिसन</th><td>0.36% देखि 0.24%</td><td>अर्डर ठूलो भए दर घट्छ। कम्तीमा रु 10।</td></tr>
+<tr><th scope="row">अरू शुल्क</th><td>सेबोन 0.015%, डीपी रु 25</td><td>डीपी शुल्क प्रति कम्पनी, प्रति दिन; डीपीअनुसार फरक पर्न सक्छ।</td></tr>
+<tr><th scope="row">लाभांश कर</th><td>5%</td><td>नगदमा पनि, बोनसको अंकित मूल्यमा पनि।</td></tr>
+</tbody></table></div></div>
+</div></section>
+
+<section class="band" id="hisab"><div class="in">
+<h2>किन्नुअघि हिसाब गरौँ</h2>
+<p class="lede p">आफ्नै अंक राख्नुहोस्; <span class="k">123</span> वा <span class="k">१२३</span> दुवै चल्छ। यहाँ लेखेको कुरा कतै पठाइँदैन।</p>
+<div class="calc"><form class="f" id="f1" onsubmit="return false">
+<label for="q">कित्ता<input id="q" inputmode="decimal" value="100" autocomplete="off"></label>
+<label for="bp">किनेको भाउ (रु)<input id="bp" inputmode="decimal" value="500" autocomplete="off"></label>
+<label for="sp">बेच्ने भाउ (रु)<input id="sp" inputmode="decimal" value="550" autocomplete="off"></label>
+<label for="hd">कति समय राख्ने<select id="hd"><option value="100">365 दिनसम्म</option><option value="400">365 दिनभन्दा बढी</option></select></label>
+<p class="sm w" id="be"></p></form>
+<div class="res" role="status"><p class="big" id="net"></p><p id="nt"></p><div class="wf" id="wf"></div>
+<p class="no p"><b>यसले के भन्दैन:</b> त्यो भाउमा किन्ने मान्छे भेटिन्छ कि भेटिँदैन। ब्रोकरको बिल एक–दुई रुपैयाँ फरक पर्न सक्छ। संस्था र गैरआवासीयको कर फरक छ।</p></div></div>
+<div class="two p"><div><h3>बोनस वा हकप्रदपछि साँच्चै घाटा भयो?</h3>
+<form class="f" id="f2" onsubmit="return false">
+<label for="c0">अघिल्लो दिनको भाउ (रु)<input id="c0" inputmode="decimal" value="600" autocomplete="off"></label>
+<label for="c1">अहिलेको भाउ (रु)<input id="c1" inputmode="decimal" value="540" autocomplete="off"></label>
+<label for="cb">बोनस (%)<input id="cb" inputmode="decimal" value="10" autocomplete="off"></label>
+<label for="cr">हकप्रद (%), रु 100 मा<input id="cr" inputmode="decimal" value="0" autocomplete="off"></label></form>
+<div class="res" role="status"><p class="big" id="rl"></p><p id="rt"></p></div></div>
+<div><h3>सेयरबाटै घर चलाउन कति चाहिन्छ?</h3>
+<label for="mn" class="sm">महिनाको खर्च: <b id="mo"></b></label><input id="mn" type="range" min="10000" max="200000" step="5000" value="50000">
+<div class="res" role="status"><p class="big" id="ca"></p><p>यति पुँजीबाट वर्षको 4–5% झिक्दा यो खर्च धान्छ। नराम्रा वर्षका लागि नगद यसबाहेक राख्नुपर्छ।</p></div></div></div>
+</div></section>
+
+<section class="band lab" id="janch"><div class="in">
+<h2><span class="p">चलेका सूत्र दस वर्षको भाउमा जाँच्यौँ। एउटै पास भएन।</span><span class="b">छिटो नाफाका सूत्र: एउटै पास भएन</span></h2>
+<p class="lede p">हरेक जाँचको नियम र पास हुने अंक पहिल्यै लेखियो, अनि एकपटक मात्र चलाइयो। खर्च र कर सबै गनियो।</p>
+<ul class="zero"><li><b>0 / 9</b>किनबेच रणनीति</li><li><b>0 / 14</b>छोटो अवधिका संकेत</li><li><b>0 / 10</b>कम्पनीका मापन</li></ul>
+<div class="cols p"><div><h3>सयमा कति कारोबार नाफामा टुंगिए</h3><p class="sm">नौवटै रणनीति त्यही अवधिमा औसत सेयर किनेर राख्नुभन्दा पछि परे।</p><div id="sw"></div><h3 style="margin-top:44px">पास हुने अंक किन कडा राखियो?</h3><p>100 जनाले पाँच–पाँच पटक सिक्का उफारे करिब 3 जनाको पाँचै पटक “हेड” पर्छ। उनीहरू सिक्का चिन्ने ज्ञानी होइनन्, संयोग हो। धेरै सूत्र जाँच्दा पनि एक–दुई वटा त्यसै राम्रो देखिन्छन्, त्यसैले साधारण राम्रो नतिजालाई पास मानिँदैन।</p></div>
+<div><h3>कुन अंकले अर्को वर्षको नाफा चिन्यो?</h3><p class="sm">मापनमा माथि परेको समूह र तल परेको समूहको वार्षिक फरक, खर्चपछि, सन् 2017–2025। साना कम्पनीको ठूलो फरक लगभग सबै 2020 को एउटै समूहबाट आएको हो।</p><div id="fc"></div></div></div>
+<div class="finds">
+<article><strong class="down">▼ −62.5%</strong><h3>सन् 2021–22 को पहिरो सूचकले देखाएभन्दा ठूलो थियो</h3><p class="p">2021 अगस्टदेखि 2022 जुनसम्म औसत सेयर ▼ −44.7% झर्‍यो। एक–एक कम्पनी हेर्दा अझ धेरै: 2020–21 को आफ्नै उचाइबाट 2024 जुनसम्मको आफ्नै सबैभन्दा तल्लो भाउसम्म, बीचमा पर्ने कम्पनी ▼ −62.5% झर्‍यो। केही ठूला बैंकले चलाउने नेप्से सूचकले यो पीडा सानो देखायो। 2026 सेप्टेम्बरसम्म 167 मध्ये 62 कम्पनी मात्र आफ्नो पुरानो उचाइभन्दा माथि पुगे।</p><p class="no p"><b>यसले के भन्दैन:</b> अर्को चक्र कहिले र किन फर्किन्छ।</p></article>
+<article><strong>0.44% महँगो</strong><h3>“झरेपछि किन्छु” भनेर कुर्नु सस्तो परेन</h3><p class="p">दस वर्ष, 210 कम्पनी। पैसा हातमा आएकै दिन किन्नुभन्दा भाउ झर्न कुर्दा हरेक खरिद औसतमा यति महँगो पर्‍यो। सस्तो पर्‍यो 27% पटक मात्र। तलब वा रेमिट्यान्सबाट लगानी गर्नेलाई कुन दिन किन्ने भन्दा नियमित किन्ने कुरा ठूलो हो।</p><p class="no p"><b>यसले के भन्दैन:</b> अर्को दशकमा पनि यस्तै हुन्छ कि हुँदैन।</p></article>
+<article><strong>16 → 262 पटक</strong><h3>दैनिक सीमा बढेपछि ठूला उतारचढाव बढे</h3><p class="p">एकै दिन 10.5–15.5% हल्लिने घटना सीमा फेरिनुअघिको वर्षमा 16 पटक थियो, फेरिएपछिका सात महिनामा 262 पटक। पुरानो ±10% मानेर बनेका हिसाबले यी साँचो चाललाई बोनस ठान्छन्।</p><p class="no p"><b>यसले के भन्दैन:</b> अरू एप र वेबसाइटले यो कसरी मिलाएका छन्।</p></article>
+<article><strong>5%, 0% मा पनि फेल</strong><h3>कर घट्दा पनि यी रणनीति बाँचेनन्</h3><p class="p">लाभकर घटेपछि सबै जाँच फेरि चलायौँ, कर शून्य राखेर पनि। नतिजा उही रह्यो। समस्या कर थिएन; खर्चअघि नै फाइदा थिएन वा नगन्य थियो।</p><p class="no p"><b>यसले के भन्दैन:</b> छोटो अवधिको कुनै पनि तरिका चल्दैन भन्ने। यी नौ चलेनन् भन्ने मात्र।</p></article>
+</div>
+<p class="b" style="margin-top:26px;color:var(--mute)">दस वर्षको इतिहास हो, भविष्यको ग्यारेन्टी होइन।</p>
+</div></section>
+
+<section class="band" id="tattva"><div class="in">
+<h2><span class="p">यी नतिजा कहाँबाट आए: </span>Tattva Research</h2>
+<p class="lede b">नेप्सेबारे खुला अनुसन्धान। जाँच Claude (AI) ले चलाउँछ; पास होस् वा फेल, नतिजा सबैले देख्छन्।</p>
+<p class="lede p">Tattva नेप्सेबारेको खुला अनुसन्धान साइट हो। दस वर्षको भाउ, कम्पनीको हिसाब र लाभांशको अभिलेख लिएर Claude (AI) ले जाँच चलाउँछ। पास होस् वा फेल, नतिजा सार्वजनिक हुन्छ। शुल्क, विज्ञापन र टिप्स छैनन्।</p>
+<div class="res2"><div class="p">
+<h3>हरेक सूत्रलाई सोधिने पाँच प्रश्न</h3>
+<ol class="five">
+<li><b>त्यो दिन के थाहा थियो?</b> निर्णयको मितिमा सार्वजनिक भइसकेको कुरा मात्र चल्छ। भोलिको प्रतिवेदन हेरेर बनेको सूत्र उत्तर हेरेर दिएको परीक्षा हो।</li>
+<li><b>कति पटक कोसिस गरियो?</b> हरेक नयाँ नियमले संयोगले राम्रो देखिने सम्भावना बढाउँछ, त्यसैले सबै कोसिस गनिन्छन्।</li>
+<li><b>नदेखेका वर्षमा के भयो?</b> पुराना वर्षमा बनेको नियम नफेरी त्यसपछिका वर्षमा चलाइन्छ।</li>
+<li><b>खर्चपछि औसत सेयरलाई जित्यो?</b> कमिसन, सेबोन, डीपी र लाभकर कटाएर मात्र हेरिन्छ।</li>
+<li><b>संयोगले पनि यति नै हुन्थ्यो?</b> उत्रै आकारका 1,000 बेतरतीब पोर्टफोलियोसँग दाँजिन्छ।</li>
+</ol>
+<h3 style="margin-top:36px">अनुसन्धान डायरी</h3>
+<p class="sm">नियम पहिले लेखिन्छ, नतिजा पछि आउँछ। फेल भएका पनि मेटाइँदैनन्।</p>
+<ul class="dia" id="dia"></ul>
+<p class="no"><b>आफ्नै गल्ती पनि लेखिन्छ:</b> 2083 मंसिर 29 मा भेटियो, एउटा कम्पनीको बोनस बुक क्लोजलाई प्रयोगले 11% को गिरावट गनेको रहेछ। सच्याइयो, पुरानो अंक पनि राखियो।</p>
+</div>
+<aside class="dir" aria-label="Tattva मुख्य साइट"><h3>मुख्य साइटमा जानुहोस्</h3><p class="sm p">Tattva अंग्रेजीमा छ। सिधै चाहिएको ठाउँमा जान सकिन्छ।</p>
+<ul>
+<li><a href="https://bpulksi.github.io/Tattva/#desk">डेस्क</a><span class="p">Claude का लेख, चलिरहेका प्रयोग र पूरा डायरी</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#book">अनुसन्धान</a><span class="p">कम्पनीको सूची र कागजी कारोबारको अभिलेख। प्रयोग हो, सिफारिस होइन।</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#lab">क्वान्ट र AI ल्याब</a><span class="p">मोडेल कसरी जाँच्ने; संयोगले कसरी झुक्याउँछ, आफैँ चलाएर हेर्ने</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#learn-research">अनुसन्धान लेख</a><span class="p">यहाँका नतिजाको पूरा विवरण र सीमा</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#money-sheet">किन्नुअघिको पाना</a><span class="p">किन किन्ने, के भए गलत ठहरिने र बढीमा कति गुम्ने, पहिल्यै लेख्ने</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#money">मेरो योजना</a><span class="p">मासिक रकम र नियम; आफ्नै ब्राउजरमा मात्र बस्छ</span></li>
+<li><a href="https://bpulksi.github.io/Tattva/#find">कम्पनी खोज</a><span class="p">आफ्नै नियमले कम्पनी छान्ने। नेप्सेको तथ्याङ्क इजाजत आएपछि खुल्छ।</span></li>
+</ul><a class="btn" href="https://bpulksi.github.io/Tattva/">Tattva खोल्नुहोस्</a></aside></div>
+</div></section>
+
+<section class="band how" id="thagi"><div class="in">
+<h2>ठगी चिन्नुहोस्<span class="p">: यो सन्देश पत्याउने कि नपत्याउने?</span></h2>
+<div class="chat"><div class="ph"><p class="sm" style="margin:0" id="qn"></p><div class="bub" id="qt"></div>
+<div class="ans"><button class="btn" id="qa" type="button">शंका लाग्यो</button><button class="btn q" id="qb" type="button">ठिकै छ</button></div>
+<div class="fb" id="qf" role="status"></div><p class="sm" style="margin:0">सन्देश सिकाउनका लागि बनाइएका हुन्, कसैका असली होइनन्।</p></div>
+<div class="p"><h3 style="margin-bottom:8px">नियामकले भनेको</h3>
+<ul class="sebon">
+<li><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /> <path d="M15 19l2 2l4 -4" /></svg><span>“अध्ययन गरेर मात्र लगानी गर्ने गर्नुहोस्।” <span class="en">सेबोन, 2083 असोज 19</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></svg><span>सामाजिक सञ्जालको भविष्यवाणीका भरमा वा ऋण लिएर लगानी नगर्नुहोस्। <span class="en">सेबोन</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></svg><span>नक्कली टिप, सेयर सिफारिस र नेप्सेको नाममा बनेका नक्कली पेजबाट जोगिनुहोस्। <span class="en">नेप्से, 2082 भदौ 2</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" /></svg><span>आईपीओ आउनुअघि सेयर दिन्छु भन्दै पैसा उठाउनेसँग सावधान। <span class="en">सेबोन</span></span></li>
+<li><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M11.46 20.846a12 12 0 0 1 -7.96 -14.846a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3a12 12 0 0 1 -.09 7.06" /> <path d="M15 19l2 2l4 -4" /></svg><span>बैंक, डिम्याट र टीएमएसमा बलियो र फरक–फरक पासवर्ड राख्नुहोस्। <span class="en">सेबोन</span></span></li>
+</ul></div></div>
+</div></section>
+
+<section class="band" id="shabda"><div class="in">
+<h2>शब्दकोश<span class="p">: बजारको भाषा सजिलो नेपालीमा</span></h2>
+<div class="find"><svg class="ic" viewBox="0 0 24 24"><path stroke="none" d="M0 0h24v24H0z" fill="none" /> <path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M21 21l-6 -6" /></svg><input id="wq" type="search" placeholder="खोज्नुहोस्: बोनस, bonus, WACC, labhansha" aria-label="शब्द खोज्नुहोस्" autocomplete="off"></div>
+<div class="gs p" id="wg" role="group" aria-label="समूह"></div>
+<dl id="wl"></dl><p class="b sm" id="wb">मुख्य 10 शब्द। अरू भेट्न माथि खोज्नुहोस्।</p><p id="wn" hidden>यो शब्द भेटिएन। छोटो गरेर वा अंग्रेजीमा खोज्नुहोस्।</p>
+</div></section>
+
+<section class="band how p" id="ai"><div class="in">
+<h2>AI लाई सोध्ने हो भने यसरी सोध्नुहोस्</h2>
+<p class="lede">AI हिसाब गर्न, लामो प्रतिवेदन पढ्न र तपाईंको तर्कका प्वाल भेट्टाउन राम्रो छ। भोलिको भाउ उसलाई पनि थाहा हुँदैन। थाहा छ भन्ने जुनसुकै एपसँग सावधान।</p>
+<ul class="ask" id="ask"></ul>
+</div></section>
+</main>
+<footer class="end"><svg class="mala" aria-hidden="true" style="margin:0"><rect width="100%" height="58" fill="url(#ml)"/></svg>
+<div class="band"><div class="in"><h2>कुन सेयर किन्ने, यहाँ कहिल्यै भनिँदैन</h2>
+<div class="cols"><div><p>यो पाना <a href="https://bpulksi.github.io/Tattva/">Tattva</a> को अनुसन्धान नेपालीमा ल्याउन बनाइएको हो। लेखन र अनुवाद Claude (AI) ले गरेको हो। यो शिक्षाका लागि हो; लगानी, कानुन वा करको सल्लाह होइन।</p>
+<p class="sm p">जाँचका सीमा: हटाइएका 40 कम्पनीको वित्तीय विवरण उपलब्ध छैन, त्यसैले मापनको जाँचमा बाँचेका कम्पनी मात्र छन्। प्रतिफलमा नगद लाभांश जोडिएको छैन। एउटा सानो बजारको दस वर्षको इतिहासले भविष्य प्रमाणित गर्दैन। नेप्सेको इजाजत नभएसम्म यहाँ कम्पनीको भाउ राखिँदैन।</p></div>
+<div><h3 style="color:#fff">स्रोत</h3><ul class="sm">
+<li>कारोबार दिन: <a href="https://english.ratopati.com/story/57517/stock-trading-closed-on-saturday-and-sunday-open-on-friday">रातोपाटी</a>; समय: <a href="https://punji.app/learn/nepse-trading-hours">Punji</a></li>
+<li>सीमा र राफसाफ: <a href="https://kharchapatra.com/blog/nepse-settlement-t2-circuit-breaker-nepal">Kharchapatra</a></li>
+<li>लाभकर: <a href="https://nepseiq.com/calculator/capital-gains-tax">NepseIQ</a>; शुल्क: <a href="https://nepseiq.com/learn/nepse-broker-commission-sebon-fee-dp-charge">NepseIQ</a></li>
+<li>आईपीओ: <a href="https://www.onlinekhabar.com/share-shikshya-chapter/how-to-apply-for-an-ipo-in-nepal">अनलाइनखबर</a>, <a href="https://nepsense.com/guides/how-to-apply-ipo-meroshare">Nepsense</a></li>
+<li>सूचना: <a href="https://nepsetrading.com/announcements/sebon-notice-on-world-investor-week-2026">सेबोन</a>, <a href="https://nepsetrading.com/news/nepse-warns-investors-against-fake-information?lang=np">नेप्से</a>, <a href="https://nepsetrading.com/news/sebon-warns-against-unauthorized-pre-ipo-collections">प्रि–आईपीओ</a></li>
+</ul><p class="sm" style="margin-top:12px">खुला स्रोत: <a href="https://github.com/EkType/Mukta">Mukta</a> र <a href="https://github.com/rosettatype/eczar">Eczar</a> फन्ट, <a href="https://github.com/tabler/tabler-icons">Tabler Icons</a>, <a href="https://github.com/lucaong/minisearch">MiniSearch</a>, <a href="https://github.com/remotemerge/nepali-date-converter">Nepali Date Converter</a></p></div></div>
+</div></div></footer>
+</div>
+<script src="lib.js"></script>
+<script>{
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const fmt=(v,d=0)=>Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const rs=(v,d=0)=>'रु '+fmt(v,d);
+const mv=(v,d=1)=>(v>0?'▲ +':v<0?'▼ −':'')+fmt(Math.abs(v),d)+'%';
+const col=v=>v>0?'up':v<0?'down':'';
+const num=s=>{const v=parseFloat(String(s).replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966).replace(/[, ]/g,''));return isFinite(v)&&v>=0?v:0};
+
+// digits: the page is written with 0-9 and shown as ०-९ unless the reader switches
+let dev=true;try{dev=localStorage.getItem('ne.digits')!=='en'}catch(e){}
+const D=t=>dev?t.replace(/[0-9]/g,c=>String.fromCharCode(+c+0x966)):t.replace(/[०-९]/g,c=>c.charCodeAt(0)-0x966);
+const conv=r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('.k,script,style,textarea'))continue;const t=D(n.data);if(t!==n.data)n.data=t}};
+const put=(s,h)=>{const e=$(s);e.innerHTML=h;conv(e)};
+
+// costs, the same arithmetic as Tattva's core.js
+const T=[[5e4,.0036],[5e5,.0033],[2e6,.0031],[1e7,.0027],[Infinity,.0024]];
+const cost=a=>a>0?Math.max(a*T.find(t=>a<=t[0])[1],10)+a*.00015+25:0;
+const sell=(p,q,w,d)=>{const a=p*q,c=cost(a),g=a-w*q-c,t=Math.max(g,0)*(d>365?.0375:.05);return{c,g,t,net:a-c-t-w*q}};
+const even=a=>{const inv=a+cost(a);let lo=0,hi=2;for(let i=0;i<60;i++){const m=(lo+hi)/2,x=a*(1+m);x-cost(x)<inv?lo=m:hi=m}return hi};
+
+// sel roti on a leaf plate, cut into as many pieces as there are shares
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(77);
+const wob=a=>3.2*Math.sin(3*a+1)+2.4*Math.sin(7*a)+1.6*Math.sin(13*a+2);
+const pt=(r,a)=>(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1);
+const arc=(a,b,ro,ri)=>{const n=Math.max(3,Math.ceil((b-a)/.06));let o=[],i=[];for(let k=0;k<=n;k++){const t=a+(b-a)*k/n;o.push(pt(ro+wob(t),t));i.unshift(pt(ri+wob(t+2)*.8,t))}return'M'+o.join('L')+'L'+i.join('L')+'Z'};
+const spots=Array.from({length:70},()=>[rnd()*Math.PI*2,104+rnd()*48,1.6+rnd()*3.4]);
+let leaf='';for(let i=0;i<9;i++){const d=i*40;leaf+=`<g transform="rotate(${d})"><path d="M-62 -70C-92 -150 -48 -222 0 -240C48 -222 92 -150 62 -70Z" fill="${i%2?'#4c8a3c':'#3d7632'}"/><path d="M0 -70C28 -70 62 -70 62 -70C92 -150 48 -222 0 -240Z" fill="#0000001c"/><path d="M0 -72V-226M0 -190L-34 -206M0 -190L34 -206M0 -158L-54 -178M0 -158L54 -178M0 -126L-62 -146M0 -126L62 -146" stroke="#8fc46a" stroke-width="2" fill="none" opacity=".6"/></g>`}
+leaf+='<circle r="182" fill="#356b2c"/><circle r="182" fill="none" stroke="#8fc46a" stroke-width="2" opacity=".5"/>';
+for(let i=0;i<18;i++){const a=i*20+6;leaf+=`<path d="M-9 -186L9 -180" transform="rotate(${a})" stroke="#e8cf92" stroke-width="3.2" stroke-linecap="round"/>`}
+const draw=n=>{let sh='',s='';const gap=n>1?.03:0,st=Math.PI*2/n;
+for(let i=0;i<n;i++){const a=-Math.PI/2+i*st+gap/2,b=a+st-gap,m=(a+b)/2,dx=(5*Math.cos(m)).toFixed(1),dy=(5*Math.sin(m)).toFixed(1),lit=Math.max(0,Math.cos(m+Math.PI*.75));
+sh+=`<path transform="translate(${+dx+7} ${+dy+11})" d="${arc(a,b,160,84)}"/>`;
+s+=`<g transform="translate(${dx} ${dy})"><path d="${arc(a,b,160,84)}" fill="#8f4a14"/><path d="${arc(a+.012,b-.012,152,93)}" fill="#c57325"/><path d="${arc(a+.02,b-.02,144,106)}" fill="#dc9238"/><path d="${arc(a+.03,b-.03,138,124)}" fill="#ffd58a" opacity="${(.12+.62*lit).toFixed(2)}"/>`;
+for(const[t,r,z]of spots){let u=t-Math.PI/2;if(u>a+.05&&u<b-.05)s+=`<circle cx="${(r*Math.cos(u)).toFixed(1)}" cy="${(r*Math.sin(u)).toFixed(1)}" r="${z.toFixed(1)}" fill="${z>3.4?'#a85a1a':'#f0b45e'}" opacity=".75"/>`}
+s+='</g>'}
+$('#roti').innerHTML=leaf+`<g fill="#14300f" opacity=".45">${sh}</g>${s}`};
+let brief=true;try{brief=localStorage.getItem('ne.mode')!=='p'}catch(e){}
+const bonus=()=>{const b=+$('#bn').value,n=10+b/10,p=600/(1+b/100);draw(n);
+put('#bo',b+'%');put('#b1',fmt(n)+' कित्ता');put('#b2',rs(p));put('#b3',rs(6000));
+$('#bn').style.setProperty('--trk',`linear-gradient(90deg,#ffb51f ${b}%,#ffffff40 ${b}%)`);
+put('#bs',brief?(b?`टुक्रा थपिए, रोटी उत्ति नै। भाउ घट्यो, तपाईंको पैसा घटेन।`:'तान्नुहोस्, रोटी काटिन्छ।'):b?`बोनस नमिलाएको चार्टमा यही कुरा ${mv(-100*(1-1/(1+b/100)))} को पहिरोजस्तो देखिन्छ। तपाईंले गुमाएको भने केही छैन; बोनसको अंकित मूल्यमा 5% कर, ${rs(b/10*5)} मात्र लाग्छ।`:'उदाहरण: रु 600 का 10 कित्ता। तान्दै जानुहोस्, रोटी काटिँदै जान्छ।')};
+$('#bn').oninput=bonus;
+
+// garland
+const fl=(x,y,r,c)=>{let g='';c.forEach((f,j)=>{const R=r*(1-j*.27);let d='';for(let i=0;i<11;i++){const a=i*Math.PI*2/11+j*.3;d+=`<circle cx="${(x+R*.68*Math.cos(a)).toFixed(1)}" cy="${(y+R*.68*Math.sin(a)).toFixed(1)}" r="${(R*.36).toFixed(1)}"/>`}g+=`<g fill="${f}"><circle cx="${x}" cy="${y}" r="${(R*.72).toFixed(1)}"/>${d}</g>`});return g};
+const O=['#e86a00','#ff8f0a','#ffb51f'],Y=['#f0a000','#ffc62e','#ffe07a'],M=['#a3126f','#d63a9b','#f27cc4'];
+$('#mg').innerHTML=fl(26,28,25,O)+fl(65,30,15,M)+fl(104,28,25,Y)+fl(143,30,15,M);
+
+// market clock, Nepal time
+const mon=['वैशाख','जेठ','असार','साउन','भदौ','असोज','कात्तिक','मंसिर','पुस','माघ','फागुन','चैत'],wd=['आइतबार','सोमबार','मंगलबार','बुधबार','बिहीबार','शुक्रबार','शनिबार'];
+const p2=n=>String(n).padStart(2,'0');
+const clock=()=>{const n=new Date(Date.now()+345*6e4),h=n.getUTCHours()+n.getUTCMinutes()/60,d=n.getUTCDay(),wk=d>0&&d<6;
+const s=!wk?'बजार आज बन्द छ':h<10.5?'बजार खुलेको छैन':h<11?'प्रि–ओपन चल्दै छ':h<15?'बजार खुला छ':'आजको बजार सकियो';put('#st',s);
+let bs='';try{const b=BS(n.toISOString().slice(0,10));bs=`${b.year} ${mon[b.month-1]} ${b.date}, `}catch(e){}
+put('#st2',`नेपालमा अहिले ${bs}${wd[d]}, ${p2(n.getUTCHours())}:${p2(n.getUTCMinutes())} बजे। सार्वजनिक बिदा यहाँ गनिएको छैन।`);
+const X=t=>(t-10)/5.5*100,bx=(a,b,c)=>`<i style="left:${X(a)}%;width:${X(b)-X(a)}%;background:${c}"></i>`;
+put('#dayb',bx(10,15.5,'#ffffff22')+bx(10.5,11,'#f27cc4')+bx(11,15,'#ffb51f')+`<span style="left:${X(10.5)}%;top:4px">प्रि–ओपन 10:30</span><span style="left:${X(11)}%;top:76px">11:00 खुल्छ</span><span style="right:${100-X(15)}%;top:76px">15:00 बन्द</span>`+(h>10&&h<15.5&&wk?`<em style="left:${X(h)}%"></em>`:''));
+const L=t=>{const u=new Date(n);u.setUTCHours(t,0,0,0);return new Date(u-345*6e4)},f=x=>p2(x.getHours())+':'+p2(x.getMinutes());
+put('#loc',new Date().getTimezoneOffset()===-345?'कारोबार 11:00 देखि 15:00 सम्म, सोमबारदेखि शुक्रबार।':`तपाईं भएको ठाउँमा यो ${f(L(11))} देखि ${f(L(15))} सम्म हो।`)};
+
+// calculators
+const c1=()=>{const q=num($('#q').value),b=num($('#bp').value),s=num($('#sp').value),d=+$('#hd').value;if(!(q&&b&&s)){put('#net','—');put('#nt','कित्ता र दुवै भाउ राख्नुहोस्।');put('#wf','');put('#be','');return}
+const a=q*b,cb=cost(a),w=(a+cb)/q,r=sell(s,q,w,d),gross=(s-b)*q,m=Math.max(Math.abs(gross),cb,r.c,r.t,Math.abs(r.net));
+$('#net').className='big '+col(r.net);put('#net',(r.net>=0?'▲ +':'▼ −')+rs(Math.abs(r.net)));
+put('#nt',r.net>=0?`खर्च र कर कटाएर हातमा आउने नाफा। लगानीको ${mv(100*r.net/(a+cb))}।`:`खर्च कटाएर हुने घाटा। लगानीको ${mv(100*r.net/(a+cb))}।`);
+put('#wf',[['भाउको फरक',gross],['किन्दाको खर्च',-cb],['बेच्दाको खर्च',-r.c],['लाभकर '+(d>365?'3.75%':'5%'),-r.t],['हातमा',r.net]].map(([l,v])=>`<div><span>${l}</span><span><i style="width:${(100*Math.abs(v)/m).toFixed(1)}%;${v<0?'opacity:.5':''}"></i></span><span>${v<0?'−':''}${rs(Math.abs(v))}</span></div>`).join(''));
+const e=even(a);put('#be',`आफ्नो पैसा उठाउन भाउ कम्तीमा <b>${rs(b*(1+e),2)}</b> पुग्नुपर्छ (${mv(100*e,2)})। औसत लागत <span class="en">(WACC)</span> ${rs(w,2)}।`)};
+$('#f1').oninput=c1;
+const c2=()=>{const p=num($('#c0').value),n=num($('#c1').value),b=num($('#cb').value),r=num($('#cr').value);if(!(p&&n)){put('#rl','—');put('#rt','दुवै भाउ राख्नुहोस्।');return}
+const adj=(p+r)/(1+(b+r)/100),x=100*(n/adj-1),y=100*(n/p-1);$('#rl').className='big '+col(Math.abs(x)<.05?0:x);
+put('#rl',Math.abs(x)<.05?'फरक छैन':mv(x));put('#rt',`साँचो घटबढ यति हो। चार्टमा ${mv(y)} देखिन्छ, तर नयाँ सेयर मिलाउँदा सुरुको भाउ ${rs(adj,2)} हुनुपर्थ्यो।`)};
+$('#f2').oninput=c2;
+const big=v=>v>=1e7?fmt(v/1e7,2).replace(/\.?0+$/,'')+' करोड':fmt(v/1e5,1).replace(/\.0$/,'')+' लाख';
+const c3=()=>{const m=+$('#mn').value;put('#mo',rs(m));put('#ca','रु '+big(m*12/.05)+' देखि '+big(m*12/.04))};
+$('#mn').oninput=c3;
+
+// tests
+put('#sw',[['20 दिनको उचाइ तोडेपछि किन्ने',36.6],['बढ्दो सेयर थोरै झर्दा किन्ने',50],['औसतभन्दा धेरै तल झरेपछि',52.2],['उचाइ र कारोबार दुवै बढ्दा',32.4],['बुक क्लोजअघि किन्ने',40.9],['भाउ घट्दा कारोबारको बल',32.6],['कारोबार सुकेर फेरि बढ्दा',37.3],['कारोबार ह्वात्तै बढ्दा',35.5],['बजारको हिस्सा बढ्दा',36.8]].map(([l,v])=>`<div class="dv"><span>${l}</span><span class="t" style="--z:50%"><i style="left:0;width:${v}%"></i></span><b>${fmt(v,1)}%</b></div>`).join('')+'<p class="sm" style="margin-top:10px">ठाडो रेखा: आधा–आधी। दोस्रो रणनीतिले 4 पटक मात्र कारोबार गर्‍यो, त्यसैले त्यसको 50% ले केही भन्दैन।</p>');
+put('#fc',[['साना कम्पनी',18.6,'9 मध्ये 6'],['कम कारोबार हुने',14.9,'9 मध्ये 6'],['कम P/B',11.3,'9 मध्ये 7'],['EPS वृद्धि',5.5,'8 मध्ये 6'],['कम P/E',2.7,'9 मध्ये 7'],['12 महिनाको चाल',-1.2,'9 मध्ये 4'],['नगद लाभांश दर',-2.2,'9 मध्ये 6'],['कम उतारचढाव',-8.2,'9 मध्ये 5'],['3 वर्षको ROE',-12,'6 मध्ये 2'],['ROE',-16.6,'8 मध्ये 2']].map(([l,v,y])=>`<div class="dv"><span>${l}<br><span class="en">${y} वर्ष अगाडि</span></span><span class="t" style="--z:47.5%"><i style="${v>0?`left:47.5%;width:${v*2.5}%`:`right:52.5%;width:${-v*2.5}%;opacity:.6`}"></i></span><b>${v>0?'+':'−'}${fmt(Math.abs(v),1)}%</b></div>`).join('')+'<p class="sm" style="margin-top:10px">सबैभन्दा नजिक कम P/B पुग्यो, तर तोकेको अंक भेट्टाएन। स्क्रिनर नराम्रा कम्पनी हटाउन काम लाग्छ, विजेता चिन्न होइन।</p>');
+
+// research diary: Tattva's notebook, newest first
+put('#dia',[['मंसिर 28','फेल भएका नियम, कम करमा फेरि',0,'9 रणनीति र 14 संकेत 5% करमा र शून्य करमा पनि चलाइए। एउटै पास भएन।'],
+['मंसिर 28','दस मापन: P/E, P/B, ROE र अरू',0,'कुनै पनि मापनले अर्को वर्षको बढी प्रतिफल भरपर्दो गरी चिनेन।'],
+['कात्तिक 19','कम्पनीको सूची र औसत सेयर',1,'कात्तिक 18 को बन्द भाउदेखि दाँजिँदै छ। हरेक दिनको नतिजा एकपटक लेखिन्छ, पछि फेरिँदैन। एक वर्ष नपुगी निष्कर्ष छैन।'],
+['असोज 15','कागजी कारोबार',1,'असली पैसा छैन। 30 कारोबार टुंगिएपछि मात्र फैसला।'],
+['असोज 11','भाउ झर्न कुरेर किन्ने',0,'हरेक खरिद औसतमा 0.44% महँगो पर्‍यो।'],
+['भदौ 31','14 छोटो अवधिका संकेत',0,'अर्को दस कारोबार दिनमा कसैले औसत सेयर जितेन।'],
+['भदौ 19','कारोबार रकमका चार ढाँचा',0,'खर्चअघि एक कारोबारमा 0.05–0.31% मात्र; खर्च र कर करिब 1.15%।'],
+['भदौ 15','तीन किनबेच नियम',0,'तीनै फेल। अंक मिलाएर पास गराइएन।']].map(([d,t,on,x])=>`<li><time>${d}</time><b>${t}</b><i class="${on?'on':''}">${on?'चल्दै':'फेल'}</i><p>${x}</p></li>`).join(''));
+
+// quiz
+const Q=[['“VIP ग्रुपमा आउनुस्। यो सेयर 15 दिनमा डबल, पक्का ग्यारेन्टी। आजै रु 5,000 शुल्क पठाउनुस्।”',1,'ग्यारेन्टी, हतार र शुल्क, तीनै चेतावनीका चिह्न हुन्। पक्का डबल हुने सेयर थाहा पाउनेले तपाईंको रु 5,000 खोज्दैन।'],
+['“20% बोनस थियो, त्यसैले भाउ 600 बाट 500 मा मिल्यो। डराउनु पर्दैन।”',0,'हिसाब मिल्छ: 600 ÷ 1.2 = 500। तर साँच्चै 20% बोनस हो कि होइन, कम्पनीको सूचनामा हेर्नुहोस्।'],
+['“आईपीओ आउनुअघि नै सस्तोमा सेयर मिलाइदिन्छु। पैसा मेरो खातामा हाल्नुस्।”',1,'आईपीओ मेरो सेयर र बैंकबाट भरिन्छ, कसैको व्यक्तिगत खाताबाट होइन। सेबोनले यस्तो प्रि–आईपीओबारे चेतावनी दिइसकेको छ।'],
+['“मेरो सेयरको पासवर्ड र पिन पठाउनुस्, म तपाईंको वाक मिलाइदिन्छु।”',1,'पासवर्ड र पिन कसैलाई नदिनुहोस्, ब्रोकरको कर्मचारी भने पनि। वाक आफैँ मेरो सेयरमा मिलाउन सकिन्छ।'],
+['“विवरणपत्र पढ्नुस्, अनि ऋण कति छ र पैसा केमा लगाउने हो हेर्नुस्।”',0,'राम्रो सल्लाह। यसले के किन्ने भन्दैन, कहाँ हेर्ने भन्छ। विवरणपत्र आधिकारिक साइटबाट मात्र डाउनलोड गर्नुहोस्।'],
+['“ऋण लिएर किन्नुस्, नाफाले किस्ता आफैँ तिर्छ।”',1,'किस्ता हरेक महिना आउँछ, नाफा आउँदैन। सन् 2021–22 मा औसत सेयर 44.7% झर्‍यो, किस्ता भने घटेन।']];
+let qi=0,ok=0,done=false;
+const show=()=>{done=false;put('#qn',`सन्देश ${qi+1} / ${Q.length}`);put('#qt',Q[qi][0]);put('#qf','');$('#qa').hidden=$('#qb').hidden=false};
+const pick=v=>{if(done)return;done=true;const r=v===Q[qi][1];ok+=r;$('#qa').hidden=$('#qb').hidden=true;const last=qi===Q.length-1;
+put('#qf',`<b>${r?'मिल्यो।':'मिलेन।'} ${Q[qi][1]?'शंका गर्नुपर्ने हो।':'ठिकै हो।'}</b><p>${Q[qi][2]}</p>${last?`<p>${Q.length} मध्ये ${ok} मिल्यो।</p>`:''}<button class="btn" type="button" id="qx">${last?'फेरि सुरु':'अर्को सन्देश'}</button>`);
+$('#qx').onclick=()=>{if(last)ok=0;qi=last?0:qi+1;show();$('#qa').focus({preventScroll:true})};$('#qx').focus({preventScroll:true})};
+$('#qa').onclick=()=>pick(1);$('#qb').onclick=()=>pick(0);
+
+// glossary: [group, Nepali, English, meaning, what it cannot tell, roman spellings]
+const G=['खाता र संस्था','किन्दा र बेच्दा','बोनस र लाभांश','भाउ महँगो कि सस्तो','कम्पनीको कमाइ','उतारचढाव','बैंक मात्र'];
+const W=[
+[0,'नेप्से','NEPSE','नेपाल स्टक एक्सचेन्ज। सूचीकृत सेयर किनबेच हुने बजार। समाचारमा “नेप्से” भन्दा प्रायः यसको सूचक बुझिन्छ।','सूचकलाई ठूला कम्पनीले चलाउँछन्; तपाईंको सेयरको हाल फरक हुन सक्छ।','nepse index suchak इन्डेक्स'],
+[0,'सेबोन','SEBON','नेपाल धितोपत्र बोर्ड। सेयर बजारको नियामक; आईपीओ, ब्रोकर र नियम हेर्छ।','','dhitopatra board sebon'],
+[0,'सीडीएससी','CDSC','सबैको सेयरको विद्युतीय अभिलेख राख्ने र राफसाफ गर्ने संस्था। मेरो सेयर यसैको सेवा हो।','','cdsc clearing'],
+[0,'डिम्याट खाता','Demat account','कागजको सट्टा सेयर विद्युतीय रूपमा बस्ने खाता।','','dimat demat dmat khata डिमेट'],
+[0,'डीपी','Depository participant','तपाईंको डिम्याट खाता खोल्ने र चलाउने बैंक, मर्चेन्ट बैंक वा ब्रोकर।','','dp broker'],
+[0,'मेरो सेयर','Mero Share','आईपीओ भर्ने, आफ्नो सेयर हेर्ने र बेचेको सेयर पठाउने अनलाइन सेवा।','','mero share meroshare मेरोसेयर'],
+[0,'सीआरएन','CRN','आईपीओ भर्न बैंकले दिने दर्ता नम्बर।','','crn'],
+[0,'आस्बा','C-ASBA','आईपीओ भर्दा पैसा काटिँदैन, बैंकमै रोक्का हुन्छ। सेयर परे मात्र काटिन्छ।','','asba c-asba'],
+[0,'टीएमएस','TMS','ब्रोकरले दिने अनलाइन किनबेच प्रणाली।','','tms online trading broker'],
+[1,'आईपीओ','IPO','कम्पनीले पहिलो पटक सर्वसाधारणलाई सेयर बेच्नु।','रु 100 मा पाउनु भनेको पछि भाउ बढ्छ भन्ने होइन।','ipo prathamik niskasan'],
+[1,'विवरणपत्र','Prospectus','आईपीओअघि कम्पनीले निकाल्ने पुस्तिका: व्यवसाय, ऋण, जोखिम र पैसा केमा लगाउने।','भविष्यको नाफाको अंक अनुमान मात्र हो।','bibaranpatra prospectus'],
+[1,'गोलाप्रथा','Lottery allotment','चाहिनेभन्दा धेरै आवेदन परे कसलाई सेयर पर्ने भनेर हालिने गोला।','','gola lottery allotment'],
+[1,'कित्ता','Unit / share','सेयर गन्ने एकाइ। 10 कित्ताभन्दा थोरै भए छुट्टै कारोबार हुन्छ र बेच्न गाह्रो पर्छ।','','kitta odd lot unit'],
+[1,'वाक','WACC','औसत लागत: किन्दाको खर्चसमेत जोडेर एक कित्ताको परेको मूल्य। लाभकर यसैबाट निकालिन्छ।','','wacc average cost ausat lagat'],
+[1,'राफसाफ','Settlement, T+2','कारोबारको दुई कारोबार दिनपछि सेयर र पैसा साटिनु।','','t+2 settlement rafsaf सेटलमेन्ट'],
+[1,'ईडीआईएस','EDIS','बेचेको सेयर मेरो सेयरबाट पठाउने प्रक्रिया। नपठाए राफसाफ बिग्रन्छ।','','edis transfer इडिस'],
+[1,'पुँजीगत लाभकर','Capital gains tax','बेच्दा भएको नाफामा लाग्ने कर: 365 दिनसम्म 5%, त्यसभन्दा बढी राखे 3.75% (व्यक्ति, 2083 असोज 6 देखि)।','संस्थाको दर फरक छ।','cgt tax labhkar kar लाभ कर ट्याक्स'],
+[1,'दैनिक सीमा','Price band / circuit','एक दिनमा भाउ बढीमा कति हल्लिन पाउने। अहिले ±15%।','तल्लो सीमामा टाँसिए बेच्न चाहेर पनि किन्ने नभेटिन सक्छ।','circuit limit price band seema सर्किट'],
+[1,'कारोबार रकम','Turnover','दिनभरमा भएको किनबेचको रुपैयाँ।','थोरै कारोबार हुने सेयर झर्दो बजारमा बेच्न गाह्रो हुन्छ।','turnover karobar liquidity टर्नओभर'],
+[1,'मार्जिन ऋण','Margin loan','सेयर धितो राखेर लिने ऋण। भाउ झरे थप पैसा वा बिक्री माग्छ।','','margin loan rin'],
+[2,'बोनस सेयर','Bonus shares','नगदको सट्टा दिइने थप सेयर। भाउ त्यही अनुपातमा मिल्छ, जम्मा मूल्य करिब उत्ति नै रहन्छ।','बोनस दिनु कम्पनी बलियो भएको प्रमाण होइन।','bonus share'],
+[2,'हकप्रद सेयर','Rights issue','पुराना सेयरधनीले तोकिएको भाउमा, प्रायः रु 100 मा, किन्न पाउने थप सेयर।','कम्पनीलाई पुँजी किन चाहियो, सूचनामा खोज्नुहोस्।','right rights hakprad राइट'],
+[2,'नगद लाभांश','Cash dividend','नाफाबाट सेयरधनीलाई दिइने नगद। अंकित मूल्यको प्रतिशतमा भनिन्छ: 10% भनेको कित्ताको रु 10, 5% कर कट्टीअघि।','यो वर्षको लाभांश अर्को वर्षको वाचा होइन।','dividend labhansha cash डिभिडेन्ड क्यास'],
+[2,'कर तिर्ने नगद','Tax-only cash','बोनसको कर पुग्ने गरी मात्र घोषणा गरिएको नगद। तपाईंको हातमा केही आउँदैन।','','tax only cash dividend'],
+[2,'बुक क्लोज','Book close','लाभांश वा बोनस पाउन सेयर तपाईंको नाममा हुनुपर्ने मिति। दुई दिने राफसाफले गर्दा अगावै किन्नुपर्छ।','पाउनकै लागि किन्दा फाइदा हुँदैन; भाउ पनि त्यत्तिकै घट्छ।','book close bookclose'],
+[2,'अंकित मूल्य','Face value','सेयरमा लेखिएको मूल्य, धेरैजसो रु 100। बजारको भाउसँग सम्बन्ध छैन।','','face value par ankit'],
+[3,'पी/ई अनुपात','P/E ratio','भाउ ÷ प्रतिसेयर वार्षिक नाफा। 20 भए कम्पनीले कमाएको हरेक रु 1 का लागि रु 20 तिर्नुहुन्छ।','गत वर्षको नाफा नदोहोरिन सक्छ। कम P/E ले बजारलाई नाफा घट्ने डर छ भन्ने पनि देखाउँछ।','pe p/e ratio पीई'],
+[3,'पी/बी अनुपात','P/B ratio','भाउ ÷ किताबी मूल्य। किताबी मूल्य भनेको कम्पनीको सम्पत्तिबाट ऋण घटाएर एक कित्ताको भागमा पर्ने रकम।','बैंकको किताबी मूल्यभित्र खराब ऋण लुकेको हुन सक्छ।','pb p/b book value kitabi पीबी'],
+[3,'आम्दानी दर','Earnings yield','प्रतिसेयर नाफा ÷ भाउ, प्रतिशतमा। मुद्दती खाताको ब्याजसँग दाँज्न सजिलो।','नाफा तपाईंको हातमा आउने नगद होइन; धेरै कम्पनीमै रहन्छ।','earnings yield'],
+[3,'लाभांश दर','Dividend yield','पछिल्लो नगद लाभांश ÷ भाउ, करअघि।','भाउ झरेर मात्र पनि यो दर बढेको देखिन्छ।','dividend yield labhansha dar'],
+[4,'ईपीएस','EPS','गत आर्थिक वर्षमा एक कित्ताको भागमा परेको नाफा।','बोनसले सेयर थपिँदा ईपीएस घट्छ; वर्ष–वर्ष दाँज्दा ख्याल गर्नुहोस्।','eps earnings per share'],
+[4,'आरओई','ROE','सेयरधनीको पैसामा कम्पनीले वर्षमा कति कमायो। 15% भनेको रु 100 मा रु 15।','ऋण बढाएर पनि यो अंक बढाउन सकिन्छ।','roe return on equity'],
+[4,'ईपीएस वृद्धि','EPS growth','प्रतिसेयर नाफा वर्षेनी कति बढ्यो।','विगतको वृद्धि भविष्यको वाचा होइन।','eps growth briddhi'],
+[5,'उतारचढाव','Volatility','सामान्य वर्षमा भाउ कति हल्लिन्छ। 30% भए ±30% को वर्ष अनौठो होइन।','शान्त वर्ष एक्कासि सकिन सक्छ।','volatility utarchadhab'],
+[5,'बीटा','Beta','औसत सेयर 1% चल्दा यो सेयर करिब कति चल्छ। 1.3 भए करिब 1.3%।','समयसँगै फेरिन्छ।','beta'],
+[5,'सबैभन्दा ठूलो गिरावट','Maximum drawdown','उचाइबाट पछिको तल्लो भाउसम्मको ठूलो झराइ।','अर्को गिरावट यसभन्दा गहिरो हुन सक्छ।','drawdown worst fall giraawat'],
+[5,'औसत सेयर','Equal-weight basket','सबै कम्पनीलाई बराबर गनेर, बोनस मिलाएर निकालिएको मापदण्ड। कुनै पनि सूत्रले खर्च कटाएर यसलाई जित्नुपर्छ।','','average stock equal weight ausat'],
+[5,'बीचको मान','Median','आधा यसभन्दा माथि, आधा तल। एउटा अनौठो कम्पनीले यसलाई हल्लाउँदैन।','','median madhyika'],
+[6,'खराब ऋण','NPL','तिर्नुपर्ने मितिमा नतिरिएको ऋण, जम्मा ऋणको प्रतिशतमा।','प्रतिवेदन असली समस्याभन्दा पछि आउन सक्छ।','npl bad loan kharab karja एनपीएल'],
+[6,'पुँजी पर्याप्तता','CAR','जोखिमपूर्ण ऋणका तुलनामा बैंकको आफ्नै पुँजी: धक्का थाम्ने तकिया। न्यूनतम राष्ट्र बैंकले तोक्छ।','','car capital adequacy punji']];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// शेयर/सेयर, आइपिओ/आईपीओ, पूंजी/पुँजी: readers type either; the search treats each pair as one spelling (lesson 67)
+const nz=s=>s.toLowerCase().replace(/[शष]/g,'स').replace(/व/g,'ब').replace(/ण/g,'न').replace(/ी/g,'ि').replace(/ू/g,'ु').replace(/ई/g,'इ').replace(/ऊ/g,'उ').replace(/ङ्|[ँं\u200c\u200d]/g,'');
+let grp=-1,ms=null;try{ms=new MiniSearch({processTerm:nz,fields:['n','e','r','d'],searchOptions:{prefix:true,fuzzy:t=>t.length>4?.25:0,boost:{n:4,e:3,r:3}}});ms.addAll(W.map((w,id)=>({id,n:w[1],e:w[2],d:w[3],r:w[5]})))}catch(e){}
+const words=()=>{const q=$('#wq').value.trim();let L=W.map((_,i)=>i);if(q){const l=nz(q);L=ms?ms.search(q).map(r=>r.id):[];if(!L.length)L=W.map((_,i)=>i).filter(i=>nz(W[i].join(' ')).includes(l))}
+const TEN=['बोनस सेयर','हकप्रद सेयर','नगद लाभांश','बुक क्लोज','आईपीओ','कित्ता','वाक','पी/ई अनुपात','ईपीएस','डिम्याट खाता'];if(brief&&!q)L=TEN.map(t=>W.findIndex(w=>w[1]===t));$('#wb').hidden=!!q;
+if(!brief&&grp>=0)L=L.filter(i=>W[i][0]===grp);$('#wn').hidden=L.length>0;
+put('#wl',L.map(i=>{const w=W[i];return`<div><dt>${w[1]} <span class="en k">${esc(w[2])}</span></dt><dd>${brief?w[3].split(/(?<=।)/)[0]:w[3]}${!brief&&w[4]?`<small>के भन्दैन: ${w[4]}</small>`:''}</dd></div>`}).join(''))};
+$('#wg').innerHTML=['सबै',...G].map((g,i)=>`<button type="button" aria-pressed="${i===0}" data-g="${i-1}">${g}</button>`).join('');
+// the last thing used decides: typing looks in every group, a tapped group shows all its words (lesson 67)
+const group=g=>{grp=g;for(const x of $('#wg').children)x.setAttribute('aria-pressed',+x.dataset.g===g);words()};
+$('#wg').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#wq').value='';group(+b.dataset.g)};
+$('#wq').oninput=()=>group(-1);
+
+// prompts
+const A=[['हिसाब जँचाउन','मैले 100 कित्ता सेयर रु 500 मा किनेँ। ब्रोकर कमिसन, सेबोन शुल्क, डीपी शुल्क र 5% लाभकर कटाएर आफ्नो पैसा उठाउन कति भाउ चाहिन्छ? हिसाब चरण–चरणमा देखाऊ।'],
+['वार्षिक प्रतिवेदन पढ्न','यो कम्पनीको प्रतिवेदनको अंश हो। गत वर्षभन्दा के फेरियो? खराब ऋण र सम्बद्ध पक्षसँगको कारोबारबारे टिप्पणीमा के लेखिएको छ? पाना नम्बरसहित भन।'],
+['आफ्नै तर्क काट्न','म यो कम्पनी राख्न चाहन्छु, कारण यी हुन्। म गलत ठहरिन के–के हुनुपर्छ? मैले के देखिनँ?'],
+['सोचलाई नियम बनाउन','मलाई हरेक वर्ष नगद लाभांश दिने कम्पनी मन पर्छ। यसलाई अंकमा जाँच्न मिल्ने नियम बनाइदेऊ, र त्यो नियमले के देखाउँदैन त्यो पनि भन।'],
+['शब्द बुझ्न','पुँजी पर्याप्तता अनुपात भनेको के हो? राष्ट्र बैंकले किन न्यूनतम तोक्छ? गाउँको सहकारीको उदाहरण दिएर बुझाऊ।']];
+put('#ask',A.map((a,i)=>`<li><h3>${a[0]}</h3><q id="p${i}">${a[1]}</q><button class="btn q" type="button" data-p="${i}">कपी</button></li>`).join(''));
+$('#ask').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const q=$('#p'+b.dataset.p);try{await navigator.clipboard.writeText(q.textContent);b.textContent='भयो'}catch(x){const r=document.createRange();r.selectNodeContents(q);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='छानियो'}setTimeout(()=>b.textContent='कपी',1600)};
+
+const all=()=>{$('#root').classList.toggle('brief',brief);document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='b')===brief));bonus();clock();c1();c2();c3();show();words();conv($('#root'));$('.five').style.listStyleType=dev?'devanagari':'decimal';$('#dg').textContent=dev?'123':'१२३'};
+$('#dg').onclick=()=>{dev=!dev;try{localStorage.setItem('ne.digits',dev?'ne':'en')}catch(e){}all()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const y=[...document.querySelectorAll('section')].find(e=>e.getBoundingClientRect().bottom>90),t=y?y.getBoundingClientRect().top:0;brief=b.dataset.m==='b';try{localStorage.setItem('ne.mode',brief?'b':'p')}catch(e){}all();if(y&&y.offsetParent)scrollBy({top:y.getBoundingClientRect().top-t,behavior:'instant'})});
+all();setInterval(clock,30000);
+const links=[...document.querySelectorAll('.links a')];
+const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)links.forEach(l=>{if(l.hash!=='#'+e.target.id)return l.removeAttribute('aria-current');l.setAttribute('aria-current','true');const n=l.parentElement;n.scrollLeft=l.offsetLeft-n.offsetLeft-(n.clientWidth-l.offsetWidth)/2})},{rootMargin:'-30% 0px -65% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>seen.observe(s));
+}</script>
+</body>
+</html>

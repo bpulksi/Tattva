@@ -17,7 +17,7 @@ export function renderLicence(v, what) {
   v.innerHTML = `<h1>${esc(t)}</h1>
   <p class="lede">${esc(d)}</p>
   <div class="card"><h3>Coming when the data licence is in place</h3>
-    <p>This page needs NEPSE's prices and company accounts. NEPSE licenses its data, so Tattva will show them publicly only under that licence. It is being arranged.</p>
+    <p>This page needs NEPSE's prices and company accounts. NEPSE licenses its data, so Tattva will show them publicly only under that licence. There is no date for that yet.</p>
     <p class="small mute">Until then, everything that runs on your own numbers works now: <a href="#money-costs">the cost and tax calculator</a>, <a href="#money-issue">the bonus and rights check</a>, <a href="#money">your plan</a>, <a href="#money-sheet">the before-I-buy sheet</a>, and <a href="#learn">the research</a>.</p></div>`;
 }
 
@@ -44,28 +44,30 @@ export function renderHome(v) {
   const tested = (D.strategies || []).filter((x) => /\d/.test(String(x.ret ?? ""))).length;   // "Not implemented" rows have no result
   v.innerHTML = `<h1>Invest in NEPSE on evidence, not tips</h1>
   <p class="lede">Free. No tips, no adverts, no sign-up. Tools and honest tests for the Nepal Stock Exchange.</p>
-  <section class="form often" aria-labelledby="often-h"><h2 id="often-h">What does trading often cost you?</h2>
+  <div class="home-top"><section class="form often" aria-labelledby="often-h"><h2 id="often-h">What does trading often cost you?</h2>
     <div class="row"><label>Money in shares (Rs) <input id="o-money" type="number" inputmode="numeric" min="1000" step="1000" value="200000"></label>
     <label>Different companies <input id="o-names" type="number" inputmode="numeric" min="1" max="50" value="5"></label></div>
     <div><span id="o-lab">You keep each share for about</span>
     <div class="row" role="group" aria-labelledby="o-lab">${HOLD.map(([n, l]) => `<button type="button" class="small" data-hold="${n}" aria-pressed="${n === 12}">${l}</button>`).join("")}</div></div>
     <div id="o-out" role="status"></div></section>
+  <section>
+  <h2>Start here</h2>
+    <ol class="steps">
+      <li><a href="#learn-guess">Guess first</a>: five questions about NEPSE, then what the record says. Two minutes.</li>
+      <li><a href="#learn">Before you start</a>: emergency fund, no borrowed money, what a realistic year looks like.</li>
+      <li><a href="#money">Set your plan</a> and <a href="#money-costs">check what your usual order costs</a>.</li>
+      <li><a href="#money-issue">Check a price drop after a bonus or rights issue</a>: how much was a loss, and how much was only more shares.</li>
+      <li><a href="#money-sheet">Fill a sheet before each buy</a>: why, what would prove you wrong, the most you would lose.</li>
+      <li><a href="#desk">Read the desk</a> and <a href="#learn-words">the glossary</a>. Every finding says what it cannot tell you.</li>
+    </ol>
+  </section></div>
   <div class="cards3">
     <a class="card link" href="#money-tip"><h3>Got a tip? Check it first</h3><p>From a friend, a group or a video: see in one minute what it leaves out, and which warning signs it carries.</p><span class="small">Check a tip →</span></a>
     <a class="card link" href="#desk"><h3>The desk: research written by Claude</h3><p>${tested} trading strategies, 14 signals and 10 company measures tested on NEPSE's own history after costs; none passed. The rules, the failures and two experiments running now.</p><span class="small">Open the desk →</span></a>
     <a class="card link" href="#money"><h3>A plan you write before the market moves</h3><p>Monthly amount, emergency fund, how much is for trading. Kept only in your browser; nothing is sent anywhere.</p><span class="small">Set your plan →</span></a>
   </div>
-  <h2>Start here</h2>
-  <ol class="steps">
-    <li><a href="#learn-guess">Guess first</a>: five questions about NEPSE, then what the record says. Two minutes.</li>
-    <li><a href="#learn">Before you start</a>: emergency fund, no borrowed money, what a realistic year looks like.</li>
-    <li><a href="#money">Set your plan</a> and <a href="#money-costs">check what your usual order costs</a>.</li>
-    <li><a href="#money-issue">Check a price drop after a bonus or rights issue</a>: how much was a loss, and how much was only more shares.</li>
-    <li><a href="#money-sheet">Fill a sheet before each buy</a>: why, what would prove you wrong, the most you would lose.</li>
-    <li><a href="#desk">Read the desk</a> and <a href="#learn-words">the glossary</a>. Every finding says what it cannot tell you.</li>
-  </ol>
   <h2>What this edition shows</h2>
-  <p>Research findings, methods, the rules of the market and tools that run on your own numbers. Company prices and accounts come later, when NEPSE's data licence is in place; the pages that need them say so.</p>
+  <p>Research findings, methods, the rules of the market and tools that run on your own numbers. Company prices and accounts come later, when NEPSE's data licence is in place; the pages that need them say so. When we get something wrong, we <a href="#learn-methods">list it with the date</a>.</p>
   <p class="small mute">Free. No adverts, no tips, no paid groups. Tattva describes companies, costs and history; it will not tell you to buy or sell any security. Nepal's securities regulator has warned the public against people who publicly suggest stocks.</p>`;
   oftenTool();
 }

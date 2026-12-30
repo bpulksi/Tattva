@@ -1,7 +1,7 @@
 // Quant & AI Lab: how a quant or deep-learning model is tested on NEPSE, without picks or invented results.
 // Everything here is explanation, arithmetic and the engine's own published tests; no market data is fetched.
 import { $, esc, fmt, fin, day, TAX, taxPct, cls } from "../core.js";
-import { D } from "../data.js";
+import { D, isPublic } from "../data.js";
 
 const TABS = [["lab", "Start here"], ["lab-models", "How models work"], ["lab-overfit", "Overfitting lab"], ["lab-test", "A fair test"], ["lab-evidence", "Evidence"]];
 const ICON = {
@@ -34,10 +34,10 @@ function start(el) {
     <div class="row"><a class="btn solid" href="#lab-models">How models work</a><a class="btn" href="#lab-test">See a fair test</a></div>
   </header>
   <div class="lab-grid four">
-    <a class="card link lab-card" href="#lab-models">${icon("network")}<h3>How models work</h3><p class="small mute">A quant model, a neural network, and the difference between fitting history and predicting it.</p><span class="small">Start the lesson →</span></a>
-    <a class="card link lab-card" href="#lab-overfit">${icon("chart")}<h3>Overfitting lab</h3><p class="small mute">Try many random signals on a synthetic market and watch the training lead fail to carry into unseen years.</p><span class="small">Run the simulation →</span></a>
-    <a class="card link lab-card" href="#lab-test">${icon("list")}<h3>A fair test</h3><p class="small mute">Walk-forward years, costs and tax, the average stock, random portfolios and the questions to ask any claim.</p><span class="small">See the steps →</span></a>
-    <a class="card link lab-card" href="#lab-evidence">${icon("chart")}<h3>The evidence so far</h3><p class="small mute">Every trading rule Tattva has tested, kept with its failures, costs and out-of-sample record.</p><span class="small">Read the results →</span></a>
+    <a class="card link lab-card" href="#lab-models">${icon("network")}<h3 aria-level="2">How models work</h3><p class="small mute">A quant model, a neural network, and the difference between fitting history and predicting it.</p><span class="small">Start the lesson →</span></a>
+    <a class="card link lab-card" href="#lab-overfit">${icon("chart")}<h3 aria-level="2">Overfitting lab</h3><p class="small mute">Try many random signals on a synthetic market and watch the training lead fail to carry into unseen years.</p><span class="small">Run the simulation →</span></a>
+    <a class="card link lab-card" href="#lab-test">${icon("list")}<h3 aria-level="2">A fair test</h3><p class="small mute">Walk-forward years, costs and tax, the average stock, random portfolios and the questions to ask any claim.</p><span class="small">See the steps →</span></a>
+    <a class="card link lab-card" href="#lab-evidence">${icon("chart")}<h3 aria-level="2">The evidence so far</h3><p class="small mute">Every trading rule Tattva has tested, kept with its failures, costs and out-of-sample record.</p><span class="small">Read the results →</span></a>
   </div>
   <h2>The five-question filter</h2>
   <ol class="rules">
@@ -54,10 +54,10 @@ function start(el) {
   </section>
   <h2>Put the process to work</h2>
   <ol class="steps">
-    <li><b>Write your rules.</b> <a href="#find">Find</a> lets you set out what a company must show; the templates are starting points, not advice.</li>
-    <li><b>Test them on past years.</b> <a href="#test">The test</a> replays your rules on every October since 2017, after costs, against the average stock and 1,000 random portfolios.</li>
+    ${isPublic() ? `<li><b>Write your rules on paper.</b> What must a company show before you buy it, and what would make you sell? Testing them here on past years opens when NEPSE's data licence is in place.</li>` : `<li><b>Write your rules.</b> <a href="#find">Find</a> lets you set out what a company must show; the templates are starting points, not advice.</li>
+    <li><b>Test them on past years.</b> <a href="#test">The test</a> replays your rules on every October since 2017, after costs, against the average stock and 1,000 random portfolios.</li>`}
     <li><b>Write the plan and the sheet.</b> <a href="#money">My money</a> holds your monthly plan and the <a href="#money-sheet">before-I-buy sheet</a>.</li>
-    <li><b>Keep a record.</b> <a href="#desk">The desk</a> keeps its rules, failures and paper trades in public; record your own trades in <a href="#money-journal">Trades</a>.</li>
+    <li><b>Keep a record.</b> <a href="#desk">The desk</a> keeps its rules, failures and paper trades in public${isPublic() ? "; do the same with your own, in a notebook if you like" : `; record your own trades in <a href="#money-journal">Trades</a>`}.</li>
   </ol>
   <p class="cannot"><b>What this cannot tell you:</b> whether any model will work from here. A test can fail a weak idea or leave a strong one unproven; one market and roughly a decade are a small sample, and the future need not look like the past.</p>`;
 }
@@ -68,11 +68,11 @@ function models(el) {
   el.innerHTML = `<h1>How quant and deep-learning models work</h1>
   <p class="lede">A model turns data you had on a date into a number. A rule turns that number into a decision. A test checks whether the decision would have made money after every cost.</p>
   <div class="lab-grid">
-    <section class="card lab-card">${icon("formula")}<h3>A quant model</h3>
+    <section class="card lab-card">${icon("formula")}<h3 aria-level="2">A quant model</h3>
       <p>It starts with inputs that existed on the day: prices, reported profits, book value, dividends, turnover, sector. It combines them with a formula or fitted weights to estimate something: a probability, an expected return, or how risky a holding is.</p>
       <p class="small mute">The estimate is not a fact. It is only as good as the inputs, the assumptions and the test.</p>
     </section>
-    <section class="card lab-card">${icon("network")}<h3>What deep learning adds</h3>
+    <section class="card lab-card">${icon("network")}<h3 aria-level="2">What deep learning adds</h3>
       <p>A neural network learns the weights from examples instead of a person writing the formula. Layers of weights can fit complex, non-linear patterns that a simple formula misses.</p>
       <p class="small mute">The same freedom lets it fit noise. A model with many weights can memorise a small market's history; how well it fit is not evidence that it predicts.</p>
     </section>
@@ -152,7 +152,7 @@ function fair(el) {
     <li>One market, one small set of companies and roughly a decade are a small sample. A model that passes here can still fail when trading is thin or the regime changes.</li>
     <li>No test removes luck. The random portfolios and the unseen years only make a lucky fit less likely to pass.</li>
   </ul>
-  <p class="small"><a href="#test">Run a test on your own rules</a> · <a href="#learn-methods">How every number is made</a> · <a href="#desk">The desk's paper record</a></p>`;
+  <p class="small">${isPublic() ? "" : `<a href="#test">Run a test on your own rules</a> · `}<a href="#learn-methods">How every number is made</a> · <a href="#desk">The desk's paper record</a></p>`;
 }
 
 function evidence(el) {

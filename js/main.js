@@ -1,5 +1,5 @@
 // Router and global events. Five places: Today, Find, Company pages, My money, Learn.
-import { $, $$, esc, day, store, closedDays } from "./core.js";
+import { $, $$, esc, day, store, closedDays, latin } from "./core.js";
 import { D, S, load, whenHistory, hasHistory, isPublic } from "./data.js";
 import { renderHome, renderLicence } from "./views/public.js";
 import { renderToday } from "./views/today.js";
@@ -20,10 +20,36 @@ function place(h) {
 }
 // Links into the first site keep working: each old address goes to where that page lives now.
 const OLD = { screener: "find", "time-machine": "test", market: "learn-market", portfolios: "money-holdings", journal: "money-journal", research: "learn-research", methods: "learn-myths" };
+// The page an address asks for. Links get damaged on the way: a phone capitalises #Desk, a chat adds a full stop or cuts
+// a letter in half (a lone % stops decodeURIComponent). Symbols and post names do not depend on capitals (lesson 68).
+function address() {
+  let a = location.hash.slice(1);
+  try { a = decodeURIComponent(a); } catch { a = a.replace(/%.*/, ""); }
+  return a.replace(/[\s/.,;:!)\]]+$/, "").toLowerCase();
+}
+// Back and Forward return the reader to where they were; a new page opens at its top, at once (the smooth scroll in
+// app.css is for links within a page). Each history entry gets a number, and `places` holds how far down it was left.
+history.scrollRestoration = "manual";
+const places = new Map();
+let left = null, stopWaiting = () => {};
+document.addEventListener("click", (e) => { left = e.target.closest('a[href="#"]') ? scrollY : null; }, true);   // "#" itself scrolls up first
+function returnTo(y) {
+  stopWaiting();
+  const go = () => { window.scrollTo({ top: y, behavior: "instant" }); return Math.abs(scrollY - y) < 2; };
+  if (go()) return;
+  const wait = new MutationObserver(() => { if (go()) stopWaiting(); }), on = ["wheel", "touchstart", "keydown", "mousedown"];
+  wait.observe($("#view"), { childList: true, subtree: true });   // the desk fills in a moment later; the reader's own move ends the wait
+  const timer = setTimeout(() => stopWaiting(), 4000);
+  stopWaiting = () => { wait.disconnect(); clearTimeout(timer); on.forEach((k) => removeEventListener(k, stopWaiting)); stopWaiting = () => {}; };
+  on.forEach((k) => addEventListener(k, stopWaiting, { passive: true }));
+}
 function route() {
-  const raw = decodeURIComponent(location.hash.slice(1));
+  const raw = address();
   const moved = OLD[raw] || (raw.startsWith("stock-") ? "c-" + raw.slice(6) : raw.startsWith("research-") ? "learn-" + raw : null);
   if (moved) { history.replaceState(null, "", "#" + moved); }
+  const entry = history.state?.entry ?? Date.now();
+  if (!history.state) history.replaceState({ entry }, "");
+  if (route.entry !== entry) { if (route.entry) places.set(route.entry, left ?? scrollY); left = null; route.entry = entry; }
   const h = moved || raw, p = place(h), v = $("#view");
   $$("[data-place]").forEach((a) => a.dataset.place === p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   if (isPublic() && (p === "find" || p === "today")) {   // the public edition: no licensed data (views/public.js)
@@ -32,7 +58,7 @@ function route() {
   }
   else if (p === "find" && !hasHistory()) {   // Find, the test and company pages need price history and accounts
     v.innerHTML = `<div class="empty" role="status">Loading ten years of prices and accounts…</div>`;
-    whenHistory().then(() => { if (decodeURIComponent(location.hash.slice(1)) === h) route(); })   // only if still here: never wipe a form
+    whenHistory().then(() => { if (address() === h) route(); })   // only if still here: never wipe a form
       .catch((err) => { v.innerHTML = `<div class="empty">Price history did not load (${esc(err.message)}). <a href="">Reload the page</a>.</div>`; });
     return;
   }
@@ -47,7 +73,7 @@ function route() {
   else if (p === "learn") renderLearn(v, h);
   else renderToday(v);
   if (route.last !== h) {
-    window.scrollTo(0, 0);
+    returnTo(places.get(entry) || 0);
     // Move focus to the new page's heading so a screen reader announces it; skip the first load and the reader's typing.
     const h1 = v.querySelector("h1");
     if (route.last !== undefined && h1 && !/input|textarea|select/i.test(document.activeElement?.tagName || "")) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
@@ -79,6 +105,12 @@ document.addEventListener("input", (e) => {
   onFindInput(e);
 });
 function goCompany(sym, box) { location.hash = "c-" + sym; box.value = ""; box.blur(); }
+// Nepali digits work in every number box; the browser alone drops ५०० without a word.
+document.addEventListener("beforeinput", (e) => {
+  if (e.target.type !== "number" || !e.data || latin(e.data) === e.data) return;
+  e.preventDefault();
+  document.execCommand("insertText", false, latin(e.data));
+});
 document.addEventListener("keydown", (e) => {
   if (e.target.id === "q" && e.key === "Enter") {
     const t = e.target.value.trim(); if (!t) return;
@@ -91,6 +123,8 @@ document.addEventListener("keydown", (e) => {
   const row = e.target.closest && e.target.closest("tr[data-sym]"); if (row && e.key === "Enter") location.hash = "c-" + row.dataset.sym;
 });
 window.addEventListener("hashchange", route);
+// "Skip to content" moves to the page's content: as a plain link its #view would be read as an address and open Home.
+$(".skip").addEventListener("click", (e) => { e.preventDefault(); $("#view").focus({ preventScroll: true }); });
 
 const THEMES = ["auto", "light", "dark"];
 function applyTheme(t) {

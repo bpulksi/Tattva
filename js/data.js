@@ -21,9 +21,9 @@ export async function load(onProgress) {
     const t = await r.text(); got += t.length; onProgress && onProgress(got);
     return JSON.parse(t);
   };
-  D.meta = await one("meta");
+  [D.meta, D.strategies, D.desk] = await Promise.all(["meta", "strategies", "desk"].map(one));   // both editions need these: one round trip
   // deskx (this PC only): the swing and accumulation desks in full; the public build never carries it.
-  const names = D.meta.public ? ["strategies", "desk"] : ["stocks", "market", "strategies", "index", "desk", "deskx"];
+  const names = D.meta.public ? [] : ["stocks", "market", "index", "deskx"];
   const out = await Promise.all(names.map(one));
   names.forEach((n, i) => (D[n] = out[i]));
   if (D.meta.public) {

@@ -3,18 +3,18 @@ import { $, esc, fmt, pct, taxPct, TAX, today, day, SEBON, DP, store, downloadIC
 import { holdingsAll } from "./money.js";
 import { renderLicence } from "./public.js";
 import { renderGuess } from "./guess.js";
-import { FIELDS, GROUPS } from "../fields.js";
-import { D } from "../data.js";
+import { FIELDS, GROUPS, findWords } from "../fields.js";
+import { D, isPublic } from "../data.js";
 import { lineChart } from "../charts.js";
 
 // Built on each visit, after data loads, so tax rates and dates come from meta.costs (not the defaults).
 export const ARTICLES = () => [
   { id: "factors", t: "Which numbers predicted returns in NEPSE? Ten tested, none passed", b: `<p>Investors abroad have long used a few measures to tilt a portfolio: low P/E, low price-to-book, high ROE, past price trend, low volatility, small companies, high dividends. Do they work in NEPSE? Tattva tested ten of them over nine yearly groups, October 2017 to October 2025, each held a year, with every cost and the gains tax in force on each sale date.</p>
-  <h3>How it was tested</h3>
+  <h3 aria-level="2">How it was tested</h3>
   <ol class="steps"><li><b>Rules written first.</b> The ten measures, the method and a pass mark were written down before any return was computed, and not changed afterwards.</li>
   <li><b>Split and compare.</b> Each October, eligible companies were split into a top and a bottom group on each measure. The test is the gap in their next year's return.</li>
   <li><b>A high pass mark.</b> Testing ten ideas makes one look good by chance, so a measure passes only if the gap is large against its year-to-year noise (t ≥ 2.5), positive in 70% of years, and still so without the 2020–21 bubble.</li></ol>
-  <h3>What came out</h3>
+  <h3 aria-level="2">What came out</h3>
   <div class="tablewrap"><table><thead><tr><th>Measure</th><th class="n">Top minus bottom group, a year, after costs</th><th class="n">Years the top group led</th><th>Result</th></tr></thead><tbody>
   <tr><td>Low price-to-book</td><td class="n">+11.3%</td><td class="n">7 of 9</td><td>Closest, but not shown (t 2.1; 1.7 without 2020)</td></tr>
   <tr><td>Small companies</td><td class="n">+18.6%</td><td class="n">6 of 9</td><td>Not shown: almost all from the 2020 group</td></tr>
@@ -27,7 +27,7 @@ export const ARTICLES = () => [
   <tr><td>3-year ROE</td><td class="n">−12.0%</td><td class="n">2 of 6</td><td>Not shown</td></tr>
   <tr><td>ROE</td><td class="n">−16.6%</td><td class="n">2 of 8</td><td>Not shown: high ROE trailed low ROE</td></tr>
   </tbody></table></div>
-  <h3>What it means for you</h3>
+  <h3 aria-level="2">What it means for you</h3>
   <p><b>No single number in a screener reliably picked next year's winners on NEPSE.</b> That includes the ones tip channels use most. A screen is still useful for what it rules out: companies that lose money, cannot pay, or trade too rarely to sell. It is a filter for your own judgement, not a prediction.</p>
   <p>Some measures say the same thing twice: low P/E and high ROE pick similar companies, and so do small size, light trading and high volatility. Using several of them together does not add as much as it seems.</p>
   <p>Price-to-book came closest. It will be tracked as new years arrive, under the same pass mark, without changing it.</p>
@@ -93,7 +93,7 @@ const TABS = [["learn", "Start here"], ["learn-guess", "Guess first"], ["learn-a
 export function renderLearn(v, h) {
   const art = ARTICLES().find((a) => h === "learn-research-" + a.id);
   const tab = art ? "learn-research" : TABS.find(([k]) => k === h) ? h : "learn";
-  v.innerHTML = `<nav class="subtabs" aria-label="Learn">${TABS.map(([k, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav><div id="lbody" class="prose"></div>`;
+  v.innerHTML = `<nav class="subtabs" aria-label="Learn">${TABS.filter(([k]) => k !== "learn-market" || !isPublic()).map(([k, l]) => `<a href="#${k}" ${k === tab ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav><div id="lbody" class="prose"></div>`;
   const el = $("#lbody");
   if (art) { el.innerHTML = `<p class="small"><a href="#learn-research">← All research</a></p><article><h1>${esc(art.t)}</h1>${art.b}</article>`; return; }
   ({ learn: () => (el.innerHTML = START), "learn-guess": renderGuess, "learn-ai": () => (el.innerHTML = AI()), "learn-research": research, "learn-myths": myths, "learn-market": market, "learn-methods": methods, "learn-words": words })[tab](el);
@@ -101,12 +101,13 @@ export function renderLearn(v, h) {
 
 function research(el) {
   el.innerHTML = `<h1>Research: what ten years of NEPSE data say</h1><p class="lede">Every number comes from Tattva's own archive, with what it cannot tell you.</p>
-  <div class="cards2">${ARTICLES().map((x) => `<a class="card link" href="#learn-research-${x.id}"><p class="kicker">Research note</p><h3>${esc(x.t)}</h3><p class="small mute">${esc(x.b.replace(/<[^>]+>/g, "").slice(0, 140))}…</p></a>`).join("")}</div>`;
+  <div class="cards2">${ARTICLES().map((x) => `<a class="card link" href="#learn-research-${x.id}"><p class="kicker">Research note</p><h3 aria-level="2">${esc(x.t)}</h3><p class="small mute">${esc(x.b.replace(/<[^>]+>/g, "").slice(0, 140))}…</p></a>`).join("")}</div>`;
 }
 
 function myths(el) {
   el.innerHTML = `<h1>Nine trading strategies were tested on NEPSE. None passed after costs and tax.</h1>
   <p class="lede">Tip groups and videos promise that some pattern beats the market. These are popular ones, tested on NEPSE's own prices, so you don't have to pay to find out.</p>
+  <p class="note"><b>This does not say that shares are a bad investment.</b> Buying shares and simply keeping them did better than each of these strategies over the same days. It says that jumping in and out by these rules did worse than waiting. Keeping shares has long bad stretches too: from August 2021 to June 2022 the average stock <a href="#learn-research-hangover">fell 44.7%</a>.</p>
   <ol class="steps"><li><b>Fix the rule first.</b> Each rule was fixed before its test ran; for the last seven the expected result was written down too.</li>
   <li><b>Run it once, with every cost.</b> Commission, SEBON and DP fees and gains tax on every trade.</li>
   <li><b>Compare with doing nothing.</b> Each result sits beside simply buying and holding.</li></ol>
@@ -151,6 +152,14 @@ function ics(m) {
   $("#ics-msg").textContent = `${ev.length} date${ev.length > 1 ? "s" : ""} saved to a calendar file.`;
 }
 
+// Mistakes the pages have made, newest first. A new one is added in the same commit that fixes the page.
+const FIXED = [
+  ["2026-12-29", 'We counted a trading strategy that was never built as one that failed. <a href="#learn-myths">Nine were tested, not ten</a>: eight failed, and one traded too rarely to judge.'],
+  ["2026-12-29", 'We gave the 62.5% fall of the company in the middle the dates of another number. It runs from each company\'s own top to its own bottom, <a href="#learn-research-hangover">up to June 2024</a>.'],
+  ["2026-12-27", "We showed a share down 26.4% in one day. The company had sold new shares to its owners, which lowers the price without a loss. The real move was −2.0%."],
+  ["2026-12-26", 'The <a href="#desk">paper desk</a> closed two trades on a fall that never happened, for the same reason. Both were reopened, and its result at that date moved from −4.46% to −3.06%.'],
+  ["2026-12-15", "The first weekly note counted one company's bonus shares as an 11% fall. The figures were corrected, with a dated line in the note."],
+];
 function methods(el) {
   el.innerHTML = `<h1>How every number is made</h1>
   <ul class="rules">
@@ -161,6 +170,9 @@ function methods(el) {
   <li><b>Thin trading shown, not hidden.</b> Volatility and beta are left blank for companies that trade on fewer than 90% of days, instead of showing a false calm.</li>
   <li><b>Book value per share</b> is EPS ÷ ROE, which avoids a units error in the source data.</li></ul>
   <h2>What Tattva will not do</h2><p>Tattva will not name stocks to buy or sell, give price targets, label a price as too low or too high, run tip groups, or claim an accuracy it has not measured. Rules are yours; results come with the costs, the basket and the luck they have to beat.</p>
+  <h2>What we got wrong, and fixed</h2>
+  <p>Mistakes these pages have made since they opened on 15 December 2026, newest first.</p>
+  <ul class="rules">${FIXED.map(([d, t]) => `<li><b>${day(d)}.</b> ${t}</li>`).join("")}</ul>
   <h2>Limits of this data</h2><ul class="small mute">${D.meta.limits.map((l) => `<li>${esc(l)}</li>`).join("")}<li>Built ${day(D.meta.built.slice(0, 10))} at ${esc(D.meta.built.slice(11))}; last session ${day(D.meta.session)}.</li></ul>`;
 }
 
@@ -188,10 +200,11 @@ function words(el) {
     `<div class="w"><dt>${esc(f.l)}</dt><dd>${esc(f.def)}${f.cannot ? `<br><span class="small mute">Cannot tell you: ${esc(f.cannot)}</span>` : ""}</dd></div>`).join("")}</dl></section>`).join("")}
   <section><h2>Market words</h2><dl>${market.map(([t, d]) => `<div class="w"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section></div>
   <p id="wnone" class="small mute" hidden>No word matches. Try a shorter search.</p>`;
+  const ws = [...el.querySelectorAll(".w")], list = ws.map((w) => ({ name: w.querySelector("dt").textContent, text: w.querySelector("dd").textContent }));
   $("#wq").oninput = (e) => {
-    const q = e.target.value.trim().toLowerCase(); let n = 0;
-    el.querySelectorAll(".w").forEach((w) => { const on = !q || w.textContent.toLowerCase().includes(q); w.hidden = !on; n += on; });
+    const hits = findWords(e.target.value, list);
+    ws.forEach((w, i) => (w.hidden = !hits.includes(i)));
     el.querySelectorAll("#wlist section").forEach((sec) => (sec.hidden = !sec.querySelector(".w:not([hidden])")));
-    $("#wnone").hidden = n > 0;
+    $("#wnone").hidden = hits.length > 0;
   };
 }

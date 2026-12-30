@@ -43,6 +43,7 @@ export function renderGuess(el) {
         <p class="small"><a href="${x.href || "#learn-research-" + x.art}">${x.link || "How it was tested"} →</a></p>
         <button type="button" class="solid" id="g-next">${i + 1 < qs.length ? "Next question" : "Finish"}</button>`;
       $("#g-next").onclick = () => (i + 1 < qs.length ? ask(i + 1) : end());
+      $("#g-next").focus({ preventScroll: true });   // the pressed button is gone: a keyboard reader goes on from here
     };
     if (i) $("#g-q").focus();
   };
@@ -52,7 +53,7 @@ export function renderGuess(el) {
       <p>Next: <a href="#learn">what to do before you start</a>, or <a href="#money-tip">check a tip somebody sent you</a>.</p>
       <p class="cannot"><b>What this cannot tell you:</b> what happens next. These are the past results of one small market, and none of them says which share to buy.</p>
       <button type="button" id="g-again">Start again</button>`;
-    $("#g-again").onclick = () => { close.length = 0; ask(0); };
+    $("#g-again").onclick = () => { close.length = 0; ask(0); $("#g-q").focus(); };
     $("#g-q").focus();
   };
   ask(0);

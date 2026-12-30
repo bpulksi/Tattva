@@ -53,3 +53,26 @@ export const STARTS = [
   { n: "Lenders with low bad loans", rule: "NPL ≤ 3%, CAR ≥ 11%", s: ["Banking", "Dev Banks", "Finance"], f: [{ k: "npl", max: 3 }, { k: "car", min: 11 }] },
   { n: "Calmer rides", rule: "Volatility ≤ 20%, beta ≤ 0.8", s: [], f: [{ k: "vol1y", max: 20 }, { k: "beta1y", max: 0.8 }] },
 ];
+
+// Other ways readers say the glossary's words. Used by its search only, never shown (lesson 67).
+export const SAID = {
+  "P/E": "price to earnings ratio multiple", "P/B": "price to book value ratio", "Earnings yield %": "profit",
+  "ROE %": "return on equity", "ROE, 3-year average %": "return on equity", "EPS (Rs)": "earnings per share profit",
+  "Cash dividend yield %": "labhansha लाभांश", "Volatility, 1 year %": "risk swing", "Worst fall, 1 year %": "maximum max drawdown risk crash",
+  "Fall 2021→22 %": "crash", "Median day traded (Rs)": "liquidity volume", "Days stuck at lower limit, 1 yr": "circuit",
+  "NPL %": "non performing bad loan npa", "Capital adequacy %": "car ratio", "WACC": "weighted average cost buying price",
+  "Book close": "bookclose record date", "Bonus shares": "stock dividend बोनस सेयर शेयर", "Gains tax (CGT)": "capital profit labhkar लाभकर",
+  "Broker commission": "brokerage fee", "SEBON fee and DP charge": "depository", "Price band": "circuit limit daily",
+  "Turnover": "liquidity volume", "Random portfolios": "luck test chance",
+};
+// Which words answer a search: a name (or another way to say it) first, whole words before beginnings, the full text last.
+export function findWords(q, list) {
+  const toks = (s) => (s.toLowerCase().replace(/\//g, "").match(/[\p{L}\p{M}\p{N}+]+/gu) || [])
+    .map((w) => w.replace(/(ss|x|us)es$/, "$1").replace(/([^su])s$/, "$1"));
+  const all = toks(q), some = all.filter((w) => !/^(what|i|is|are|the|a|an|of|doe|mean|meaning)$/.test(w)), want = some.length ? some : all;
+  const names = list.map((e) => toks(`${e.name} ${SAID[e.name] || ""}`)), at = (ok) => list.map((_, i) => i).filter(ok);
+  for (const same of [(t, w) => t === w, (t, w) => t.startsWith(w)]) {
+    const r = at((i) => want.every((w) => names[i].some((t) => same(t, w)))); if (r.length) return r;
+  }
+  return at((i) => `${list[i].name} ${list[i].text}`.toLowerCase().includes(q.trim().toLowerCase()));
+}

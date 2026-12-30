@@ -64,7 +64,7 @@ function picker() {
 
 function rules() {
   const secs = [...new Set(D.stocks.map((s) => s.sector))].sort();
-  $("#rules").innerHTML = `<a class="skip" href="#find" id="skip-res">Skip to the results</a><h3>Start from a template</h3><div class="chips">${STARTS.map((x, i) => `<button class="chip" type="button" data-start="${i}" title="${esc(x.rule)}">${esc(x.n)}</button>`).join("")}</div>
+  $("#rules").innerHTML = `<a class="skip" href="#find" id="skip-res">Skip to the results</a><h3 aria-level="2">Start from a template</h3><div class="chips">${STARTS.map((x, i) => `<button class="chip" type="button" data-start="${i}" title="${esc(x.rule)}">${esc(x.n)}</button>`).join("")}</div>
   <p class="small mute">Templates are named by their rules (hover to see them). Change them freely.</p>
   <h3>My rules</h3><div id="frows">${cfg.filters.map(filterRow).join("") || '<p class="small mute">No rules yet: every company is listed.</p>'}</div>
   ${picking ? picker() : `<button type="button" id="add-f" aria-expanded="false">+ Add a rule</button>`}
