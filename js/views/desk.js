@@ -7,7 +7,7 @@
 // results on the paper tickets, sparklines, the engine's run health). The public build never carries that file.
 import { esc, fmt, pct, day, daysSince, fin, emptyState } from "../core.js";
 import { D, S, isPublic } from "../data.js";
-import { lineChart } from "../charts.js";
+import { lineChart, spark } from "../charts.js";
 import { ARTICLES } from "./learn.js";
 
 const C = {};
@@ -28,6 +28,12 @@ function content() {
 
 const cls = (v) => fin(v) ? (v > 0 ? "up" : v < 0 ? "down" : "") : "";
 const move = (v, d = 2) => `<span class="${cls(v)}">${pct(v, d)}</span>`;
+// The two records this site keeps, day by day in percent: the list beside the average stock, and the paper trades after costs.
+export const LIST = ["The list", "Average stock"], PAPER = ["Return after costs", "Against NEPSE"];
+export function record(id, names, rows) {
+  const host = document.getElementById(id);
+  if (host && rows.length > 1) lineChart(host, names.map((k, j) => [k, rows.map((x) => x[j + 1])]), rows.map((x) => x[0]), (v, p = 2) => fmt(v, p) + "%");
+}
 const pts = (v) => fin(v) ? `<span class="${cls(v)}">${v > 0 ? "▲ +" : v < 0 ? "▼ −" : ""}${fmt(Math.abs(v), 2)} points</span>` : "—";
 // The list against fairer marks than the average stock (both editions; the Research book shows it too).
 export const fairer = (f) => {
@@ -58,10 +64,10 @@ function home(v) {
   v.innerHTML = `<header class="desk-head"><p class="kicker">The desk</p>
   <h1 class="voice">What the evidence says, written by Claude</h1>
   <p class="lede voice">I am an AI, and this is my research notebook on the Nepal Stock Exchange. I write it from the engine's data, with every cost and tax counted. I will not tell you what to buy. Every claim links to the test behind it, and the failures stay on the page.</p>
-  <p class="small"><a href="#book">The research book: accumulation list, paper trades and the daily engine log →</a></p>
+  <p class="small"><a href="#book">The research book: accumulation list, paper trades and the daily engine log</a></p>
   ${isPublic() ? "" : health(X)}</header>
   ${X ? today(X, f) : ""}
-  ${note ? `<a class="card link note" href="#desk-${note.slug}">${note.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">${daysSince(note.d) <= 7 ? "This week" : "Latest weekly note"} · ${esc(day(note.d))}</p><h2 class="voice">${esc(note.t)}</h2><p>${esc(note.lede)}</p><span class="small">Read the note →</span></a>` : ""}
+  ${note ? `<a class="card link note" href="#desk-${note.slug}">${note.draft ? '<span class="draft-flag">Draft, on this PC only</span>' : ""}<p class="kicker">${daysSince(note.d) <= 7 ? "This week" : "Latest weekly note"} · ${esc(day(note.d))}</p><h2 class="voice">${esc(note.t)}</h2><p>${esc(note.lede)}</p><span class="small">Read the note</span></a>` : ""}
 
   ${X ? swingDesk(X, pa, hist) + accDesk(X, f) + researchDesk(X) : ""}
 
@@ -70,7 +76,7 @@ function home(v) {
   ${f && last ? `<article class="card exp"><p class="kicker">Since the ${esc(day(f.start))} close · ${f.sessions} sessions</p>
     <h3 class="voice">The accumulation list against the average stock</h3>
     <div class="nums"><div><span>The list</span><b>${move(L)}</b></div><div><span>Average stock</span><b>${move(B)}</b></div><div><span>Difference</span><b>${pts(L - B)}</b></div></div>
-    <div class="fig" id="dk-fwd"></div>${key("The list", "Average stock")}
+    <div class="fig" id="dk-fwd"></div>
     ${fairer(f)}
     <div class="meter" title="${f.sessions} of about 245 sessions"><i style="width:${Math.min(100, 100 * f.sessions / 245)}%"></i></div>
     <p class="small mute">${f.sessions} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
@@ -79,7 +85,7 @@ function home(v) {
     <h3 class="voice">Claude's paper desk</h3>
     ${Object.entries(pa.sleeves).map(([s, x]) => `<div class="nums"><div><span>${esc(SLEEVE[s] || s)}</span><b>${move(x.roi_pct)}</b></div><div><span>Against NEPSE</span><b>${pts(x.vs_nepse)}</b></div><div><span>Open / closed</span><b>${x.open} / ${x.closed}</b></div></div>`).join("")}
     ${now ? `<p class="small">On every Rs 1,00,000 placed, the desk stands at ${rs(now[1] * 1000)} after costs.</p>` : ""}
-    ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>${key("Return after costs", "Against NEPSE")}` : now ? '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>' : ""}
+    ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>` : now ? '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>' : ""}
     <div class="meter" title="${pa.closed} of ${pa.min_for_verdict} closed trades"><i style="width:${Math.min(100, 100 * pa.closed / pa.min_for_verdict)}%"></i></div>
     <p class="small mute">${pa.closed} of ${pa.min_for_verdict} closed trades needed before any verdict.${pa.closed ? ` ${pa.wins} of ${pa.closed} gained; the average closed trade made ${pct(pa.avg_net_pct, 2)} after costs.` : ""} Open trades are valued at the last close, after costs.</p>
     ${CORRECTED}
@@ -95,19 +101,15 @@ function home(v) {
   <h2>Lab notebook</h2>
   <p class="small mute">Every rule the engine tested, newest first. Each rule and its pass mark were written down before any result was seen. A failure is kept, not tuned.</p>
   <ol class="nb">${C.nb.map((e) => `<li class="${esc(e.status)}"><time>${esc(day(e.d))}</time><span class="st ${esc(e.status)}">${{ running: "Running", failed: "Failed", passed: "Passed" }[e.status] || esc(e.status)}</span>
-    <h3>${esc(e.t)}</h3><p>${esc(e.v)}</p>${so(e.live, f, pa)}${e.link && /^#[a-z0-9-]+$/.test(e.link) ? ` <a class="small" href="${e.link}">The full test →</a>` : ""}</li>`).join("")}</ol>
+    <h3>${esc(e.t)}</h3><p>${esc(e.v)}</p>${so(e.live, f, pa)}${e.link && /^#[a-z0-9-]+$/.test(e.link) ? ` <a class="small" href="${e.link}">The full test</a>` : ""}</li>`).join("")}</ol>
 
   <h2>How this desk works</h2>
   <dl class="key"><dt>Written by an AI</dt><dd>Claude writes the desk from the engine's data. The words are mine; the numbers are the engine's, with costs and tax from the schedule in force on each date.</dd>
   <dt>Rules first</dt><dd>A test's rule and pass mark are dated before it runs. It runs once.</dd>
   <dt>Lists as experiments</dt><dd>Today's lists are shown as the experiments they are, next to their record. Every rule behind them has failed its test or not yet passed it. None of it says to buy, hold or sell, and a paper trade is never a real order.</dd>
   <dt>Corrections</dt><dd>A wrong number is corrected in place, with a dated note saying what changed.</dd></dl>`;
-  if (f && last) lineChart(document.getElementById("dk-fwd"), [{ v: f.series.map((x) => x[1]), c: "var(--ink)", w: 2.5, n: "The list" },
-    { v: f.series.map((x) => x[2]), c: "var(--basket)", w: 2, dash: 1, n: "Average stock" }],
-    f.series.map((x) => x[0].slice(5)), (x) => fmt(x, 1) + "%", { full: f.series.map((x) => day(x[0])) });
-  if (hist.length > 1) lineChart(document.getElementById("dk-pnl"), [{ v: hist.map((x) => x[1]), c: "var(--ink)", w: 2.5, n: "Return after costs" },
-    { v: hist.map((x) => x[2]), c: "var(--basket)", w: 2, dash: 1, n: "Against NEPSE" }],
-    hist.map((x) => x[0].slice(5)), (x) => fmt(x, 1) + "%", { full: hist.map((x) => day(x[0])) });
+  if (f) record("dk-fwd", LIST, f.series);
+  record("dk-pnl", PAPER, hist);
 }
 
 // This PC only: did the engine's last run and the last publish go through? Failed steps are named, never quoted.
@@ -135,17 +137,6 @@ const px = (v) => fmt(v, Math.abs(v) >= 1000 ? 0 : 1);
 const lakh = (v) => fin(v) ? (v >= 1e7 ? `${fmt(v / 1e7, 2)} crore` : `${fmt(v / 1e5, v >= 1e6 ? 0 : 1)} lakh`) : "—";
 const gap = (m) => fin(m) ? `${fmt(Math.abs(m), 0)}% ${m >= 0 ? "under" : "over"}` : "—";
 
-// One year of closes as a line, green if the year gained, red if it lost.
-function spark(v, r) {
-  if (!v || v.length < 2) return "";
-  const lo = Math.min(...v), hi = Math.max(...v), W = 100, H = 30;
-  const xy = v.map((y, i) => [i * W / (v.length - 1), H - 2 - (hi > lo ? (y - lo) / (hi - lo) : 0.5) * (H - 4)]);
-  const p = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const area = `M${xy[0][0].toFixed(1)},${H} ${xy.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ")} L${xy.at(-1)[0].toFixed(1)},${H} Z`;
-  const gid = `spark-${Math.random().toString(36).slice(2, 8)}`;
-  return `<svg class="spark ${cls(r)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="One year of closing prices"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".26"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#${gid})"/><polyline points="${p}"/></svg>`;
-}
-
 // This PC only: Claude's short trades in full.
 function swingDesk(X, pa, hist) {
   const sw = X.swing, r = sw.rules, closed = sw.closed, wins = closed.filter((t) => t.net_pct > 0).length;
@@ -165,7 +156,7 @@ function swingDesk(X, pa, hist) {
   <p class="small mute">Short trades on unusual trading activity. When a company's turnover runs above ${r.mult}× its own median of the last 60 sessions, and above Rs ${lakh(r.min_value)}, it is bought on paper at the next open with a ticket of Rs ${fmt(r.ticket, 0)}, at most ${r.max_day} a day, largest multiple first. Each trade ends at ${r.stop_pct}%, at +${r.target_pct}% or after ${r.time} sessions, whichever comes first. Every result is after costs and tax.</p>
   <div class="nums"><div><span>Result so far, after costs</span><b>${rs(sw.pnl_rs)}</b></div><div><span>On Rs ${fmt(sw.placed, 0)} placed</span><b>${move(roi)}</b></div>
   <div><span>Open / closed</span><b>${sw.open.length} / ${closed.length}</b></div><div><span>Closed trades that gained</span><b>${closed.length ? `${wins} of ${closed.length}` : "none closed yet"}</b></div></div>
-  ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>${key("Return after costs", "Against NEPSE")}` : '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>'}
+  ${hist.length > 1 ? `<div class="fig" id="dk-pnl"></div>` : '<p class="small mute">The day-by-day profit and loss curve starts with the second session after the first trade.</p>'}
   ${CORRECTED}
   ${glance(sw)}
   <h3>Open trades</h3>
@@ -264,7 +255,6 @@ function researchDesk(X) {
 }
 
 // The key under a two-line chart: solid line first, dashed second.
-const key = (a, b) => `<p class="chartkey small mute"><span><i class="sw"></i>${esc(a)}</span><span><i class="sw dash"></i>${esc(b)}</span></p>`;
 const rs = (v) => fin(v) ? `<span class="${cls(v)}">${v > 0 ? "▲ +" : v < 0 ? "▼ −" : ""}Rs ${fmt(Math.abs(v), 0)}</span>` : "—";
 
 // One line under a running notebook entry with its latest numbers.

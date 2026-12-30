@@ -8,12 +8,14 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:title" content="Invest in NEPSE on evidence, not tips"><meta property="og:description" content="Free. No tips, no adverts, no sign-up. Tools and honest tests for the Nepal Stock Exchange."><meta property="og:type" content="website"><meta property="og:site_name" content="Tattva">
 <meta property="og:url" content="https://bpulksi.github.io/Tattva/"><meta property="og:image" content="https://bpulksi.github.io/Tattva/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/eczar-la.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/mukta-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <link rel="modulepreload" href="js/charts.js">
 <link rel="modulepreload" href="js/core.js">
 <link rel="modulepreload" href="js/data.js">
 <link rel="modulepreload" href="js/fields.js">
 <link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/paste.js">
 <link rel="modulepreload" href="js/screen.js">
 <link rel="modulepreload" href="js/views/book.js">
 <link rel="modulepreload" href="js/views/company.js">
@@ -30,20 +32,19 @@
 <body>
 <a class="skip" href="#view">Skip to content</a>
 <header class="top">
-  <a class="brand" href="#"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7.5 22.5 15 9l4.2 7.4 2-3.2 3.8 9.3" fill="none" stroke="var(--hot-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.6" cy="8.7" r="1.9" fill="var(--hot-ink)"/></svg></span> Tattva</a>
+  <a class="brand" href="#" data-place="today" aria-label="Tattva, home"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M7.5 22.5 15 9l4.2 7.4 2-3.2 3.8 9.3" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Tattva</a>
   <nav class="places" aria-label="Sections">
-    <a href="#" data-place="today"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>Today</a>
-    <a href="#desk" data-place="desk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.6L19.5 11l-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9L12 3.5Z"/><path d="M19 17.5v3M17.5 19h3"/></svg>Desk</a>
-    <a href="#book" data-place="book"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 16l2.5-3 2 2 3-4"/></svg>Research</a>
-    <a href="#lab" data-place="lab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></svg>Lab</a>
+    <a href="#desk" data-place="desk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>Desk</a>
+    <a href="#book" data-place="book"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l4 4v12H6zM9 12h7M9 16h5"/></svg>Research</a>
+    <a href="#lab" data-place="lab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4v6l-5 9h14l-5-9V4M8 4h8"/></svg>Lab</a>
     <a href="#find" data-place="find"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></svg>Find</a>
-    <a href="#money" data-place="money"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9h9Z"/><path d="M15 3.5V9h5.5A9 9 0 0 0 15 3.5Z"/></svg>My money</a>
-    <a href="#learn" data-place="learn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/><path d="M8 7h8M8 11h6"/></svg>Learn</a>
+    <a href="#money" data-place="money"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 11h16M15 15h2"/></svg>My money</a>
+    <a href="#learn" data-place="learn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6c3-1 6-1 8 1 2-2 5-2 8-1v12c-3-1-6-1-8 1-2-2-5-2-8-1zM12 7v12"/></svg>Learn</a>
   </nav>
   <label class="search"><span class="sr">Go to a company</span><input id="q" list="qlist" placeholder="Company…" autocomplete="off"><svg class="search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></svg><kbd aria-hidden="true">/</kbd></label>
   <datalist id="qlist"></datalist>
-  <a class="ne" lang="ne" href="https://bpulksi.github.io/Tattva/ne/">नेपाली</a>
   <span id="asof" class="asof">Loading…</span>
+  <a class="ne" lang="ne" href="https://bpulksi.github.io/Tattva/ne/">नेपाली</a>
 </header>
 <main id="view" tabindex="-1"><p class="mute">Loading…</p></main>
 <footer class="foot"><span>Tattva describes companies, costs and history. It will not tell you to buy or sell any security. Your notes and holdings stay in this browser.</span><span class="row noprint"><button type="button" id="theme-btn" class="small">Theme: Auto</button></span></footer>

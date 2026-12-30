@@ -17,10 +17,12 @@
 @font-face{font-family:Eczar;font-weight:400 800;font-display:swap;src:url(fonts/eczar-ne.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 @font-face{font-family:Eczar;font-weight:400 800;font-display:swap;src:url(fonts/eczar-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2190-2212,U+25B2,U+25BC}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#170a13);--ink:light-dark(#260b1d,#f9edf4);--mute:light-dark(#6a4d61,#c3a8b9);--soft:light-dark(#f8eef4,#26121f);--line:light-dark(#e6d3de,#43273a);
---act:light-dark(#8a1763,#ffc038);--act-ink:light-dark(#ffffff,#260b1d);--bar:light-dark(#8a1763,#e06bb4);--plum:#560f41;--plum2:#3f0a30;--mari:#ffb51f;
---up:light-dark(#0d6b3d,#62ce92);--down:light-dark(#b3261e,#ff8f80);
+--bg:#ffffff;--ink:#260b1d;--mute:#6a4d61;--soft:#f8eef4;--line:#e6d3de;
+--act:#8a1763;--act-ink:#ffffff;--bar:#8a1763;--plum:#560f41;--plum2:#3f0a30;--mari:#ffb51f;
+--up:#0d6b3d;--down:#b3261e;
 --head:"Eczar","Mukta",serif;--body:"Mukta","Noto Sans Devanagari",system-ui,sans-serif}
+/* both themes where light-dark() is known; older phones keep the light values above (lesson 70) */
+@supports (color:light-dark(red,red)){:root{--bg:light-dark(#ffffff,#170a13);--ink:light-dark(#260b1d,#f9edf4);--mute:light-dark(#6a4d61,#c3a8b9);--soft:light-dark(#f8eef4,#26121f);--line:light-dark(#e6d3de,#43273a);--act:light-dark(#8a1763,#ffc038);--act-ink:light-dark(#ffffff,#260b1d);--bar:light-dark(#8a1763,#e06bb4);--up:light-dark(#0d6b3d,#62ce92);--down:light-dark(#b3261e,#ff8f80)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
@@ -538,7 +540,7 @@ let grp=-1,ms=null;try{ms=new MiniSearch({processTerm:nz,fields:['n','e','r','d'
 const words=()=>{const q=$('#wq').value.trim();let L=W.map((_,i)=>i);if(q){const l=nz(q);L=ms?ms.search(q).map(r=>r.id):[];if(!L.length)L=W.map((_,i)=>i).filter(i=>nz(W[i].join(' ')).includes(l))}
 const TEN=['बोनस सेयर','हकप्रद सेयर','नगद लाभांश','बुक क्लोज','आईपीओ','कित्ता','वाक','पी/ई अनुपात','ईपीएस','डिम्याट खाता'];if(brief&&!q)L=TEN.map(t=>W.findIndex(w=>w[1]===t));$('#wb').hidden=!!q;
 if(!brief&&grp>=0)L=L.filter(i=>W[i][0]===grp);$('#wn').hidden=L.length>0;
-put('#wl',L.map(i=>{const w=W[i];return`<div><dt>${w[1]} <span class="en k">${esc(w[2])}</span></dt><dd>${brief?w[3].split(/(?<=।)/)[0]:w[3]}${!brief&&w[4]?`<small>के भन्दैन: ${w[4]}</small>`:''}</dd></div>`}).join(''))};
+put('#wl',L.map(i=>{const w=W[i];return`<div><dt>${w[1]} <span class="en k">${esc(w[2])}</span></dt><dd>${brief?w[3].slice(0,w[3].indexOf('।')+1)||w[3]:w[3]}${!brief&&w[4]?`<small>के भन्दैन: ${w[4]}</small>`:''}</dd></div>`}).join(''))};
 $('#wg').innerHTML=['सबै',...G].map((g,i)=>`<button type="button" aria-pressed="${i===0}" data-g="${i-1}">${g}</button>`).join('');
 // the last thing used decides: typing looks in every group, a tapped group shows all its words (lesson 67)
 const group=g=>{grp=g;for(const x of $('#wg').children)x.setAttribute('aria-pressed',+x.dataset.g===g);words()};

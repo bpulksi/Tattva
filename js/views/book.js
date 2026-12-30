@@ -2,8 +2,8 @@
 // Everything is read from the exported data: no prices are fetched, no rules are changed here, and nothing is advice.
 import { $, esc, fin, fmt, pct, cls, rs, day, TAX, taxPct, emptyState } from "../core.js";
 import { D, S, isPublic } from "../data.js";
-import { lineChart } from "../charts.js";
-import { fairer, CORRECTED } from "./desk.js";
+import { spark } from "../charts.js";
+import { fairer, record, CORRECTED, LIST, PAPER } from "./desk.js";
 
 const TABS = [["book", "Overview"], ["book-accumulation", "Accumulation"], ["book-paper", "Paper trades"], ["book-method", "Method & log"]];
 const X = () => D.deskx || null;
@@ -20,26 +20,15 @@ function forward() {
   const f = K().forward || {}, series = f.series || [];
   return { f, series, last: series[series.length - 1] };
 }
-function drawForward(id, fv) {
-  const host = $("#" + id); if (!host || !fv.series.length) return;
-  lineChart(host, [{ v: fv.series.map((x) => x[1]), c: "var(--ink)", w: 2.5, n: "The list" }, { v: fv.series.map((x) => x[2]), c: "var(--basket)", w: 2, dash: 1, n: "Average stock" }],
-    fv.series.map((x) => x[0].slice(5)), (x) => fmt(x, 1) + "%", { full: fv.series.map((x) => day(x[0])) });
-}
-function drawHistory(id, pa) {
-  const hist = pa.history || [], host = $("#" + id); if (!host || hist.length < 2) return;
-  lineChart(host, [{ v: hist.map((x) => x[1]), c: "var(--ink)", w: 2.5, n: "Return after costs" }, { v: hist.map((x) => x[2]), c: "var(--basket)", w: 2, dash: 1, n: "Against NEPSE" }],
-    hist.map((x) => x[0].slice(5)), (x) => fmt(x, 1) + "%", { full: hist.map((x) => day(x[0])) });
+// The exit is a level, not a promised price: a stock that opens below it is sold at the open. Costs add about 0.7 of a point.
+function lossNote(closed) {
+  const lost = closed.filter((t) => t.net_pct < 0), past = lost.filter((t) => t.net_pct < -8.75);
+  return lost.length ? `<h3>Why losing trades lose more than 8%</h3><p>${lost.length} closed trades lost. ${lost.length - past.length} were sold at the −8% level and lost about 8.7% with costs. ${past.length} went past it, because the price jumped below the level before a sale was possible; the worst lost ${fmt(-Math.min(...lost.map((t) => t.net_pct)), 2)}%. A real order could do the same or worse.</p>` : "";
 }
 function forwardTable(fv) {
   if (!fv.series.length) return "";
   return `<details class="book-details"><summary>Every session, stored once (${fv.series.length}); the sector column is worked out again at each update</summary><div class="tablewrap"><table class="cards"><thead><tr><th>Session</th><th class="n">The list</th><th class="n">Average stock</th><th class="n">Difference</th><th class="n">Its own sectors</th><th class="n">Priced ${fmt(fv.f.mos_cut, 0)}%+ under estimate</th></tr></thead><tbody>
   ${fv.series.map((x) => `<tr><td>${esc(day(x[0]))}</td><td class="n">${pct(x[1], 2)}</td><td class="n">${pct(x[2], 2)}</td><td class="n">${points(x[1] - x[2])}</td><td class="n">${pct(x[4], 2)}</td><td class="n">${pct(x[3], 2)}</td></tr>`).join("")}</tbody></table></div></details>`;
-}
-function sparkSvg(v, r) {
-  if (!v || v.length < 2) return "—";
-  const lo = Math.min(...v), hi = Math.max(...v), W = 90, H = 28;
-  const p = v.map((y, i) => `${(i * W / (v.length - 1)).toFixed(1)},${(H - 2 - (hi > lo ? (y - lo) / (hi - lo) : .5) * (H - 4)).toFixed(1)}`).join(" ");
-  return `<svg class="book-spark ${cls(r)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="One year of closing prices"><polyline points="${p}"/></svg>`;
 }
 function bars(rows) {
   const r = rows.filter((x) => fin(x.value));
@@ -64,7 +53,7 @@ function paperStats(x, pa) {
 function accTable(x, live) {
   if (x && x.acc && x.acc.length) {
     return `<div class="tablewrap"><table class="cards"><thead><tr><th>Company</th><th>Sector</th><th class="n">Price today</th><th>Business measures</th><th class="n">Value estimate gap</th><th>Since added</th><th>Trend</th></tr></thead><tbody>
-    ${x.acc.map((a) => `<tr><td><a class="sym" href="#c-${esc(a.sym)}">${esc(a.sym)}</a><span class="nm">${esc(a.name)}</span></td><td>${esc(a.sector || "")}</td><td class="n">Rs ${px(a.price)} ${move(a.chg)}</td><td>${fmt(a.measures, 0)} of 100 <span class="small mute">${a.over_bar ? `top grade ${fmt(x.bar, 0)}+` : `under ${fmt(x.bar, 0)}`}</span></td><td class="n">${gap(a.mos)}</td><td>${a.since_from ? `from ${esc(day(a.since_from))} close <b class="${cls(a.since_pct)}">${pct(a.since_pct, 1)}</b> <span class="small mute">${a.since_sessions} sessions</span>` : "—"}</td><td>${sparkSvg(a.spark, a.r1y)}</td></tr>`).join("")}
+    ${x.acc.map((a) => `<tr><td><a class="sym" href="#c-${esc(a.sym)}">${esc(a.sym)}</a><span class="nm">${esc(a.name)}</span></td><td>${esc(a.sector || "")}</td><td class="n">Rs ${px(a.price)} ${move(a.chg)}</td><td>${fmt(a.measures, 0)} of 100 <span class="small mute">${a.over_bar ? `top grade ${fmt(x.bar, 0)}+` : `under ${fmt(x.bar, 0)}`}</span></td><td class="n">${gap(a.mos)}</td><td>${a.since_from ? `from ${esc(day(a.since_from))} close <b class="${cls(a.since_pct)}">${pct(a.since_pct, 1)}</b> <span class="small mute">${a.since_sessions} sessions</span>` : "—"}</td><td>${(spark(a.spark, a.r1y, "book-spark") || "—")}</td></tr>`).join("")}
     </tbody></table></div>`;
   }
   const rows = live.accumulate || [];
@@ -102,12 +91,12 @@ function overview(el) {
       <div class="fig" id="bk-fwd"></div>
       ${fairer(f)}
       <p class="small mute">${esc(String(f.sessions ?? ""))} of about 245 sessions in a year. No conclusion before a full year. The list's names priced ${fmt(f.mos_cut, 0)}% or more under the engine's value estimate: ${move(M)}.</p>
-      <p class="small"><a href="#book-accumulation">How the list is researched →</a></p></section>` : ""}
+      <p class="small"><a href="#book-accumulation">How the list is researched</a></p></section>` : ""}
     ${pa.since ? `<section class="lab-panel"><p class="kicker">Paper desk · ${pa.first_trade ? `first trade ${esc(day(pa.first_trade))}` : "no trade yet"}</p><h2 class="voice">Paper trades after costs</h2>
       <div class="lab-stats">${paperStats(x, pa)}</div>
       ${hist.length > 1 ? '<div class="fig" id="bk-pnl"></div>' : ""}
       <p class="small mute">${esc(String(pa.closed ?? 0))} of ${esc(String(pa.min_for_verdict ?? 0))} closed trades needed before any verdict.${pa.closed ? ` ${esc(String(pa.wins))} of ${esc(String(pa.closed))} gained; the average closed trade made ${pct(pa.avg_net_pct, 2)} after costs.` : ""} Open trades are valued at the last close, after costs.</p>
-      <p class="small"><a href="#book-paper">Every open trade and its rules →</a></p></section>` : ""}
+      <p class="small"><a href="#book-paper">Every open trade and its rules</a></p></section>` : ""}
   </div>
   <h2>How the accumulation research works</h2>
   <div class="lab-grid">
@@ -116,10 +105,10 @@ function overview(el) {
     <section class="card lab-card"><h3>The record</h3><p>From the ${esc(day(f.start))} close, the list is followed against the average stock. Every session is stored once; no conclusion before a full year.</p></section>
   </div>
   <section class="lab-callout"><p class="kicker">The rule</p><h2 class="voice">A record, not a portfolio</h2><p>The list is an experiment, not advice. A company's place on it says what the measures showed, not what you should do; every name sits beside its own result. The same is true of every paper trade: rules written first, results after costs and tax, losses kept.</p></section>
-  <p class="small"><a href="#desk">The full desk notebook, every failed test and the running research experiments →</a></p>
+  <p class="small"><a href="#desk">The full desk notebook, every failed test and the running research experiments</a></p>
   <p class="cannot"><b>What this cannot tell you:</b> whether these companies will do better than the average stock. The accumulation test needs about a year, and the paper desk needs ${esc(String(pa.min_for_verdict ?? 30))} closed trades before a verdict; after a few sessions any lead is mostly noise.</p>`;
-  if (fv.series.length) drawForward("bk-fwd", fv);
-  if (hist.length > 1) drawHistory("bk-pnl", pa);
+  if (fv.series.length) record("bk-fwd", LIST, fv.series);
+  if (hist.length > 1) record("bk-pnl", PAPER, pa.history || []);
 }
 
 function accumulation(el) {
@@ -152,9 +141,9 @@ function accumulation(el) {
   ${sinceRows.some((r) => fin(r.value)) ? `<h3>Price change since ${esc(day(sinceFrom))} close</h3>${bars(sinceRows)}` : ""}
   ${accTable(x, live)}
   ${eventNotes(x)}
-  <p class="small"><a href="#desk">The full desk cards, sparklines and running experiment →</a> · <a href="#lab-models">How these measures are tested →</a></p>
+  <p class="small"><a href="#desk">The full desk cards, sparklines and running experiment</a> · <a href="#lab-models">How these measures are tested</a></p>
   <p class="cannot"><b>What this cannot tell you:</b> whether a name on the list will do better than the rest of the market. A place on the list is what the engine's frozen rules returned on one date, not a prediction and not advice. Most of the rules behind such lists have failed Tattva's tests or have not yet passed one, and the forward record needs about a year.</p>`;
-  if (fv.series.length) drawForward("bk-fwd-acc", fv);
+  if (fv.series.length) record("bk-fwd-acc", LIST, fv.series);
 }
 
 function paper(el) {
@@ -187,9 +176,12 @@ function paper(el) {
   ${(live.paper_open || []).length ? `<div class="tablewrap"><table class="cards tight"><thead><tr><th>Company</th><th>Rule</th><th>Opened</th><th class="n">Sessions held</th><th class="n">Now, after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>
   ${live.paper_open.map((t) => `<tr><td>${S[t.sym] ? `<a class="sym" href="#c-${esc(t.sym)}">${esc(t.sym)}</a>` : esc(t.sym)}</td><td>${esc(SLEEVE[t.sleeve] || t.sleeve)}</td><td>${esc(day(t.opened))}</td><td class="n">${fin(t.days) ? esc(String(t.days)) : "—"}</td><td class="n">${move(t.net_pct)}</td><td class="n">${points(t.vs_nepse)}</td></tr>`).join("")}</tbody></table></div>` : emptyState({ icon: "chart", title: "No open paper trades", text: "The paper desk has no open positions in the public data.", compact: true })}
   ${(live.paper_closed || []).length ? `<h2>Closed paper trades</h2><div class="tablewrap"><table class="cards tight"><thead><tr><th>Company</th><th>Opened</th><th>Closed</th><th class="n">Result after costs</th><th class="n">Against NEPSE</th></tr></thead><tbody>${live.paper_closed.map((t) => `<tr><td>${S[t.sym] ? `<a class="sym" href="#c-${esc(t.sym)}">${esc(t.sym)}</a>` : esc(t.sym)}</td><td>${esc(day(t.opened))}</td><td>${esc(day(t.closed))}</td><td class="n">${move(t.net_pct)}</td><td class="n">${points(t.vs_nepse)}</td></tr>`).join("")}</tbody></table></div>` : ""}`}
-  <p class="small"><a href="#desk">The desk's full cards and the research notebook →</a></p>
+  <h2>What was written before the first trade</h2>
+  <p>On 1 October 2026 the rules said: this rule <b>loses money</b>, and 30 to 40% of its trades gain. The nearest rule tested on ten years of history had lost 1.12% a trade after costs. So a loss here is what the evidence predicted. The trades run to show it in the open, not to bring the rule back.</p>
+  ${lossNote(live.paper_closed || [])}
+  <p class="small"><a href="#desk">The desk's full cards and the research notebook</a></p>
   <p class="cannot"><b>What this cannot tell you:</b> whether the rule works. A verdict needs ${esc(String(pa.min_for_verdict ?? 30))} closed trades, and a paper fill at the open can be kinder than a real order in a thin stock. These are experiments with written exit rules, not advice.</p>`;
-  if (hist.length > 1) drawHistory("bk-pnl-paper", pa);
+  if (hist.length > 1) record("bk-pnl-paper", PAPER, pa.history || []);
 }
 
 function method(el) {

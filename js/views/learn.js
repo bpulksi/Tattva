@@ -69,7 +69,8 @@ const START = `<h1>Before you start</h1>
 <h2 id="read">How to read this site</h2>
 <dl class="key">
   <dt><span class="up">▲ +4.2%</span> <span class="down">▼ −3.1%</span></dt><dd>Red and green are used only for prices and returns that moved, always with an arrow and a sign, so they read the same without colour.</dd>
-  <dt><span style="color:var(--hot);font-weight:650">Orange</span></dt><dd>Where you are, or the next step. Never "good" or "bad".</dd>
+  <dt>Black box</dt><dd>Where you are, or the next step. In dark mode the box is light.</dd>
+  <dt><span style="color:var(--pen);font-weight:700">Blue</span></dt><dd>The figure you chose in a chart. Never "good" or "bad".</dd>
   <dt><svg width="40" height="10" aria-hidden="true"><line x1="0" y1="5" x2="40" y2="5" stroke="var(--basket)" stroke-width="2" stroke-dasharray="5 4"/></svg> The average stock</dt><dd>Every company counted equally, adjusted for bonus shares. The yardstick on charts and tests: an idea has to beat this, after costs, to be worth the effort.</dd>
   <dt>What this cannot tell you</dt><dd>The box under each answer. Read it before acting on the number above it.</dd>
   <dt>Rs 12,34,567</dt><dd>Numbers are grouped the Nepali way, in lakhs and crores. Dates are written 11 Dec 2026. "Prices to" at the top is the last trading day in the data.</dd>
@@ -137,7 +138,7 @@ function market(el) {
   <p><button type="button" id="ics">Add these dates to my calendar</button> <span class="small mute" id="ics-msg">${mineN() ? `The ${mineN()} companies you hold or watch only.` : "All companies listed above."} The file is made in this browser; nothing is sent anywhere.</span></p>`;
   $("#ics").onclick = () => ics(m);
   const pr = m.proxy || [];
-  lineChart($("#mk-chart"), [{ v: pr.map((p) => p[1]), c: "var(--ink)", w: 2.5, n: "Equal-weight index" }], pr.map((p) => p[0].slice(2, 7)), (v) => fmt(v, 1), { full: pr.map((p) => day(p[0])) });
+  lineChart($("#mk-chart"), [["Every company counted equally", pr.map((p) => p[1])]], pr.map((p) => p[0]), (v, d = 1) => fmt(v, d));
 }
 
 // Upcoming book closes and AGMs as an .ics file any calendar app can open: the companies the reader holds or

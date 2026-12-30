@@ -4,14 +4,6 @@ import { $, esc, fmt, fin, day, TAX, taxPct, cls } from "../core.js";
 import { D, isPublic } from "../data.js";
 
 const TABS = [["lab", "Start here"], ["lab-models", "How models work"], ["lab-overfit", "Overfitting lab"], ["lab-test", "A fair test"], ["lab-evidence", "Evidence"]];
-const ICON = {
-  network: '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/>',
-  formula: '<path d="M5 7h14M5 17h14M9 7v10M15 7v10"/><path d="M3 12h18"/>',
-  list: '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
-  chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/>',
-  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
-};
-const icon = (k) => `<span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ICON.chart}</svg></span>`;
 const NN = { feat: 10, hidden: 2, neurons: 16 };
 function marketMonths() {
   const m = D.meta.months || [];
@@ -34,10 +26,10 @@ function start(el) {
     <div class="row"><a class="btn solid" href="#lab-models">How models work</a><a class="btn" href="#lab-test">See a fair test</a></div>
   </header>
   <div class="lab-grid four">
-    <a class="card link lab-card" href="#lab-models">${icon("network")}<h3 aria-level="2">How models work</h3><p class="small mute">A quant model, a neural network, and the difference between fitting history and predicting it.</p><span class="small">Start the lesson →</span></a>
-    <a class="card link lab-card" href="#lab-overfit">${icon("chart")}<h3 aria-level="2">Overfitting lab</h3><p class="small mute">Try many random signals on a synthetic market and watch the training lead fail to carry into unseen years.</p><span class="small">Run the simulation →</span></a>
-    <a class="card link lab-card" href="#lab-test">${icon("list")}<h3 aria-level="2">A fair test</h3><p class="small mute">Walk-forward years, costs and tax, the average stock, random portfolios and the questions to ask any claim.</p><span class="small">See the steps →</span></a>
-    <a class="card link lab-card" href="#lab-evidence">${icon("chart")}<h3 aria-level="2">The evidence so far</h3><p class="small mute">Every trading rule Tattva has tested, kept with its failures, costs and out-of-sample record.</p><span class="small">Read the results →</span></a>
+    <a class="card link lab-card" href="#lab-models"><h3 aria-level="2">How models work</h3><p class="small mute">A quant model, a neural network, and the difference between fitting history and predicting it.</p><span class="small">Start the lesson</span></a>
+    <a class="card link lab-card" href="#lab-overfit"><h3 aria-level="2">Overfitting lab</h3><p class="small mute">Try many random signals on a synthetic market and watch the training lead fail to carry into unseen years.</p><span class="small">Run the simulation</span></a>
+    <a class="card link lab-card" href="#lab-test"><h3 aria-level="2">A fair test</h3><p class="small mute">Walk-forward years, costs and tax, the average stock, random portfolios and the questions to ask any claim.</p><span class="small">See the steps</span></a>
+    <a class="card link lab-card" href="#lab-evidence"><h3 aria-level="2">The evidence so far</h3><p class="small mute">Every trading rule Tattva has tested, kept with its failures, costs and out-of-sample record.</p><span class="small">Read the results</span></a>
   </div>
   <h2>The five-question filter</h2>
   <ol class="rules">
@@ -68,11 +60,11 @@ function models(el) {
   el.innerHTML = `<h1>How quant and deep-learning models work</h1>
   <p class="lede">A model turns data you had on a date into a number. A rule turns that number into a decision. A test checks whether the decision would have made money after every cost.</p>
   <div class="lab-grid">
-    <section class="card lab-card">${icon("formula")}<h3 aria-level="2">A quant model</h3>
+    <section class="card lab-card"><h3 aria-level="2">A quant model</h3>
       <p>It starts with inputs that existed on the day: prices, reported profits, book value, dividends, turnover, sector. It combines them with a formula or fitted weights to estimate something: a probability, an expected return, or how risky a holding is.</p>
       <p class="small mute">The estimate is not a fact. It is only as good as the inputs, the assumptions and the test.</p>
     </section>
-    <section class="card lab-card">${icon("network")}<h3 aria-level="2">What deep learning adds</h3>
+    <section class="card lab-card"><h3 aria-level="2">What deep learning adds</h3>
       <p>A neural network learns the weights from examples instead of a person writing the formula. Layers of weights can fit complex, non-linear patterns that a simple formula misses.</p>
       <p class="small mute">The same freedom lets it fit noise. A model with many weights can memorise a small market's history; how well it fit is not evidence that it predicts.</p>
     </section>
@@ -164,9 +156,9 @@ function evidence(el) {
   <p class="small mute">Failed means "not shown to work after costs", not "impossible forever". Most tests used the daily price limit that was in force when they ran; few of their trades fall after the current limit began, too few to move any result.</p>
   <h2>Other tests to read</h2>
   <div class="lab-grid">
-    <a class="card link lab-card" href="#learn-research-factors"><h3>Ten company measures</h3><p class="small mute">P/E, price-to-book, ROE and seven more: none was reliably followed by higher returns.</p><span class="small">Read →</span></a>
-    <a class="card link lab-card" href="#learn-research-ten"><h3>Nine trading strategies</h3><p class="small mute">Breakouts, mean reversion, book closes and volume patterns: none passed after costs.</p><span class="small">Read →</span></a>
-    <a class="card link lab-card" href="#desk"><h3>The desk's running record</h3><p class="small mute">Two experiments still running, with their rules, paper trades and what they cannot tell you yet.</p><span class="small">Open the desk →</span></a>
+    <a class="card link lab-card" href="#learn-research-factors"><h3>Ten company measures</h3><p class="small mute">P/E, price-to-book, ROE and seven more: none was reliably followed by higher returns.</p><span class="small">Read</span></a>
+    <a class="card link lab-card" href="#learn-research-ten"><h3>Nine trading strategies</h3><p class="small mute">Breakouts, mean reversion, book closes and volume patterns: none passed after costs.</p><span class="small">Read</span></a>
+    <a class="card link lab-card" href="#desk"><h3>The desk's running record</h3><p class="small mute">Two experiments still running, with their rules, paper trades and what they cannot tell you yet.</p><span class="small">Open the desk</span></a>
   </div>
   <h2>How to read this table</h2>
   <p>Return is what the rule made on its test trades after the costs charged; later data is the part held out; buy and hold is the same period owning the average stock. A rule that loses on every column has not shown an edge. A rule with few trades has barely been tested.</p>

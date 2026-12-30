@@ -2,6 +2,7 @@
 // Everything here is kept in this browser only.
 import { $, esc, fin, fmt, pct, cls, rs, store, uid, today, daysSince, tradeCost, sellNow, breakeven, netAfter, taxRate, TAX, taxPct, sensibleTicket, iso, day, rsd, downloadICS, downloadText, downloadCSV, emptyState } from "../core.js";
 import { D, S, idxOn, isPublic } from "../data.js";
+import { parseHoldings, parseTrades } from "../paste.js";
 import { renderCosts, renderIssue, renderTip } from "./public.js";
 
 // ---------------------------------------------------------------- state
@@ -24,47 +25,6 @@ function holdingRows(p) {
   });
 }
 export const holdingsAll = () => PF.flatMap(holdingRows);
-
-// ---------------------------------------------------------------- parsing pasted exports
-const split = (l) => l.match(/("([^"]|"")*"|[^,\t]+|(?<=,)(?=,))/g)?.map((c) => c.replace(/^"|"$/g, "").replace(/""/g, '"').trim()) || [];
-function colFinder(h) {
-  return (...names) => { for (const n of names) { const i = h.indexOf(n); if (i >= 0) return i; }
-    for (const n of names) { const i = h.findIndex((c) => c.includes(n)); if (i >= 0) return i; } return -1; };
-}
-function parseHoldings(text) {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), out = [];
-  const hi = lines.findIndex((l) => /scrip|symbol/i.test(l));
-  if (hi >= 0) {           // a MeroShare export. "WACC Calculated Quantity" contains "wacc", so exact names come first.
-    const col = colFinder(split(lines[hi]).map((c) => c.toLowerCase()));
-    const cs = col("scrip", "symbol"), cq = col("wacc calculated quantity", "current balance", "quantity", "balance");
-    let cw = col("wacc rate", "rate", "wacc"); const cd = col("date"); if (cw === cq) cw = -1;
-    for (const l of lines.slice(hi + 1)) { const c = split(l); const q = parseFloat((c[cq] || "").replace(/,/g, "")); if (c[cs] && q > 0) out.push({ sym: c[cs].toUpperCase(), qty: q, wacc: parseFloat((c[cw] || "").replace(/,/g, "")) || 0, date: (c[cd] || "").slice(0, 10) }); }
-  } else for (const l of lines) { const c = split(l); const q = parseFloat(c[1]); if (c[0] && q > 0) out.push({ sym: c[0].toUpperCase(), qty: q, wacc: parseFloat(c[2]) || 0, date: (c[3] || "").slice(0, 10) }); }
-  return out;
-}
-function normDate(v) {
-  const s = String(v || "").trim(); let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
-  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
-  m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);       // day first, as Nepali brokers print it
-  return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : "";
-}
-function parseTrades(text) {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), out = [], bad = [];
-  const hi = lines.findIndex((l) => /date/i.test(l) && /symbol|scrip|stock/i.test(l));
-  let C = { d: 0, s: 1, t: 2, q: 3, p: 4 }, body = lines;
-  if (hi >= 0) {
-    const col = colFinder(split(lines[hi]).map((c) => c.toLowerCase()));
-    C = { d: col("trade date", "transaction date", "date"), s: col("symbol", "scrip", "stock"), t: col("buy/sell", "transaction type", "type", "side"), q: col("quantity", "qty", "kitta", "units"), p: col("rate", "price") };
-    body = lines.slice(hi + 1);
-  }
-  for (const l of body) {
-    const c = split(l), date = normDate(c[C.d]), sym = (c[C.s] || "").toUpperCase(), q = parseFloat((c[C.q] || "").replace(/,/g, ""));
-    const side = /sell|^s$/i.test(c[C.t] || "") ? "sell" : /bonus/i.test(c[C.t] || "") ? "bonus" : "buy";
-    const p = parseFloat((c[C.p] || "").replace(/,/g, ""));
-    if (date && sym && q > 0 && (side === "bonus" || p > 0)) out.push({ id: uid(), date, sym, side, qty: q, price: side === "bonus" ? 100 : p }); else bad.push(l);
-  }
-  return { trades: out, bad };
-}
 
 // ---------------------------------------------------------------- journal maths (first in, first out)
 function runJournal(trades) {
@@ -256,7 +216,7 @@ function holdingsView(el, msg = "") {
     else if (b.id === "pf-add") { const n = $("#pf-new").value.trim(); if (!n) { $("#h-msg").textContent = "Enter a name for the new portfolio."; $("#pf-new").focus(); return; } const q = { id: uid(), name: n, h: [] }; PF.push(q); activePF = q.id; savePF(); holdingsView(el, `Added portfolio "${n}".`); }
     else if (b.dataset.rm) { p.h.splice(+b.dataset.rm, 1); savePF(); holdingsView(el); }
     else if (b.id === "h-add") { const sym = $("#h-sym").value.trim().toUpperCase(), qty = +$("#h-qty").value; if (!sym || !(qty > 0)) { $("#h-msg").textContent = "Enter a company symbol and a share count above zero."; return; } p.h.push({ sym, qty, wacc: +$("#h-wacc").value || 0, date: $("#h-date").value }); savePF(); holdingsView(el, `Added ${fmt(qty, 0)} shares of ${sym}.`); }
-    else if (b.id === "imp-go") { const got = parseHoldings($("#imp").value); if (!got.length) { $("#h-msg").textContent = "No holdings found in the pasted text. Check the columns and try again."; return; } p.h.push(...got); savePF(); holdingsView(el, `Added ${got.length} holding(s) to ${p.name}.`); }
+    else if (b.id === "imp-go") { const { rows, bad } = parseHoldings($("#imp").value); if (!rows.length) { $("#h-msg").textContent = "No holdings found in the pasted text. Check the columns and try again."; return; } p.h.push(...rows); savePF(); holdingsView(el, `Added ${rows.length} holding(s) to ${p.name}.${bad.length ? ` ${bad.length} line(s) not understood.` : ""}`); }
     else if (b.id === "bk-restore") { try { const v = JSON.parse($("#bk").value); if (!Array.isArray(v) || !v.every((x) => x.id && Array.isArray(x.h))) throw 0; PF = v; activePF = PF[0].id; savePF(); holdingsView(el); } catch (err) { $("#bk-msg").textContent = "That is not a Tattva backup."; } }
     else if (b.id === "h-csv") {
       downloadCSV(`tattva-${D.meta.session}-holdings-${p.name.toLowerCase().replace(/\W+/g, "-") || "portfolio"}.csv`, [
@@ -315,7 +275,7 @@ function reviewView(el) {
     <li>Are this month's trades recorded? <a href="#money-journal">Trades</a>. Did you invest this month's amount on the day it arrived? The evidence says timing it did not help.</li>
     <li>Rules change once a year, in October, after a test on past years. Not this month.</li>
   </ul>
-  <button class="solid" type="button" id="rv-done">Mark this month reviewed</button> <button type="button" id="rv-cal">Remind me monthly</button> <span id="rv-msg" class="small mute">${store.get("tattva.v2.reviewed", "") >= today.slice(0, 7) ? "Reviewed this month." : ""}</span>`;
+  <div class="row"><button class="solid" type="button" id="rv-done">Mark this month reviewed</button> <button type="button" id="rv-cal">Remind me monthly</button> <span id="rv-msg" class="small mute">${store.get("tattva.v2.reviewed", "") >= today.slice(0, 7) ? "Reviewed this month." : ""}</span></div>`;
   $("#rv-done").addEventListener("click", () => { store.set("tattva.v2.reviewed", today.slice(0, 7)); $("#rv-msg").textContent = "Reviewed this month."; });
   $("#rv-cal").addEventListener("click", () => { remindMonthly(); $("#rv-msg").textContent = "A monthly reminder was saved as a calendar file; open it to add it."; });
 }

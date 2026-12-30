@@ -100,9 +100,8 @@ export function renderCompany(v, sym) {
     // The average stock (equal-weight index) started at the same price, so the gap between the lines is the company's own part.
     const i0 = idxOn(dd.d[from]), avg = dd.d.slice(from).map((d) => { const x = idxOn(d); return i0 && x ? dd.c[from] * x / i0 : null; });
     const ra = i0 && avg.at(-1) ? 100 * (avg.at(-1) / dd.c[from] - 1) : null;
-    lineChart($("#c-chart"), [{ v: dd.c.slice(from), c: "var(--ink)", n: sym }, { v: avg, c: "var(--basket)", w: 1.5, dash: 1, n: "Average stock" }],
-      dd.d.slice(from).map((d) => N > 300 ? d.slice(0, 4) : d.slice(2, 7)), (v) => "Rs " + fmt(v, v < 100 ? 1 : 0), { full: dd.d.slice(from).map(day) });
-    $("#c-leg").innerHTML = `${esc(day(dd.d[from]))} to ${esc(day(dd.d.at(-1)))}: <b>${esc(sym)}</b> <b class="${cls(r)}">${pct(r, 1)}</b>${fin(ra) ? ` · <span class="dash"></span> average stock from the same start <span class="${cls(ra)}">${pct(ra, 1)}</span>` : ""}, both bonus-adjusted`;
+    lineChart($("#c-chart"), [[sym, dd.c.slice(from)], ["Average stock", avg]], dd.d.slice(from), (v, d = v < 100 ? 1 : 0) => "Rs " + fmt(v, d));
+    $("#c-leg").innerHTML = `${esc(day(dd.d[from]))} to ${esc(day(dd.d.at(-1)))}: <b>${esc(sym)}</b> <b class="${cls(r)}">${pct(r, 1)}</b>${fin(ra) ? ` · average stock from the same start <span class="${cls(ra)}">${pct(ra, 1)}</span>` : ""}, both bonus-adjusted`;
   };
   daily(sym).then((j) => { dd = j; draw(); }).catch(() => ($("#c-chart").innerHTML = '<p class="mute">Daily prices did not load.</p>'));
   v.querySelector("#c-range").addEventListener("click", (e) => { const b = e.target.closest("[data-range]"); if (!b) return; range = b.dataset.range; v.querySelectorAll("#c-range button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });

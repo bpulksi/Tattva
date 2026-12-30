@@ -1,7 +1,7 @@
 // The public edition (meta.public): research, methods and the reader's own tools, with no licensed market data.
 // Prices and company figures appear only when NEPSE's data licence is in place; until then the pages that need them
 // say what they will do. Also the cost calculator and the bonus and rights check, which every edition offers under My money.
-import { $, esc, fmt, pct, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays, afterIssue, oftenCost } from "../core.js";
+import { $, esc, fmt, pct, cls, latin, rs, rsd, day, today, iso, TAX, taxPct, tradeCost, sellNow, breakeven, sensibleTicket, addTradingDays, afterIssue, oftenCost } from "../core.js";
 import { D } from "../data.js";
 
 const WAITS = {
@@ -24,48 +24,81 @@ export function renderLicence(v, what) {
 // How often a share is sold and replaced in a year, in the words the home page uses.
 const HOLD = [[52, "a week"], [12, "a month"], [4, "3 months"], [1, "a year"]];
 
+const MONTHS = "January February March April May June July August September October November December".split(" ");
+// "2,00,000" and "२०००००" both read as 200000; anything that is not a number is 0, and the page asks again.
+const typed = (el) => +latin(el.value).replace(/[,\s]/g, "") || 0;
+
 function oftenTool() {
   let rounds = 12;
+  const money = $("#o-money"), names = $("#o-names"), acc = $(".acc");
   const sync = () => {
-    const m = +$("#o-money").value || 0, n = Math.round(+$("#o-names").value || 0), out = $("#o-out");
-    if (!(m >= 1000 && n >= 1 && n <= 50)) { out.innerHTML = '<p class="mute">Enter at least Rs 1,000 and between 1 and 50 companies.</p>'; return; }
-    const c = oftenCost(m, n, rounds), y = oftenCost(m, n, 1), p = 100 * c / m;
-    out.innerHTML = `<p class="often-big"><b>${rs(c)}</b> a year in fees</p>
-      <p>That is <b>${fmt(p, 1)}%</b> of your money. Your shares must rise about that much every year before you are ahead.${rounds > 1 ? ` Keeping them a year would cost ${rs(y)}.` : ""}</p>
-      <p class="small mute">Commission, SEBON fee and DP charge at today's rates, for selling each holding and buying another. Gains tax comes on top. It cannot tell you whether your shares will rise. <a href="#money-costs">Work out one order, with tax →</a></p>`;
+    const m = typed(money), n = Math.round(typed(names)), ok = m >= 1000 && n >= 1 && n <= 50;
+    $("#o-table").hidden = !ok;
+    if (!ok) { $("#o-out").innerHTML = "Enter at least Rs 1,000 and between 1 and 50 companies."; return; }
+    const c = oftenCost(m, n, rounds), y = oftenCost(m, n, 1);
+    // Written in where the fees fall: every month, every third month, or once at the year's end.
+    const every = rounds >= 12 ? 1 : 12 / rounds, part = c * every / 12; let sum = 0;
+    $("#o-rows").innerHTML = MONTHS.map((name, i) => {
+      const due = (i + 1) % every === 0; if (due) sum += part;
+      return `<tr style="--i:${i}"><td>${name}</td><td class="n">${due ? fmt(part, 0) : ""}</td><td class="n">${due ? fmt(sum, 0) : ""}</td></tr>`;
+    }).join("");
+    $("#o-year").textContent = fmt(c, 0);
+    $("#o-out").innerHTML = `<b class="ans">${rs(c)} a year in fees</b> <span>That is <b>${fmt(100 * c / m, 1)}%</b> of your money. Your shares must rise about that much every year before you are ahead.${rounds > 1 ? ` Keeping them a year would cost ${rs(y)}.` : ""}</span>`;
   };
+  const more = $(".months");   // on a phone the answer comes first; the twelve months open on a tap
+  more.addEventListener("click", () => { const on = acc.classList.toggle("open"); more.setAttribute("aria-expanded", on); more.textContent = on ? "Hide the months" : "Show it month by month"; });
+  const write = () => { acc.classList.remove("wrote"); sync(); void acc.offsetWidth; acc.classList.add("wrote"); };   // a press writes the year in, line by line
   document.querySelectorAll("[data-hold]").forEach((b) => b.addEventListener("click", () => {
-    rounds = +b.dataset.hold; document.querySelectorAll("[data-hold]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sync();
+    rounds = +b.dataset.hold; document.querySelectorAll("[data-hold]").forEach((x) => x.setAttribute("aria-pressed", x === b)); write();
   }));
-  ["o-money", "o-names"].forEach((id) => $("#" + id).addEventListener("input", sync)); sync();
+  [money, names].forEach((el) => { el.addEventListener("input", () => { acc.classList.remove("wrote"); sync(); }); el.addEventListener("change", () => { const v = typed(el); if (v > 0) el.value = fmt(v, 0); }); });
+  sync();
+}
+
+const START = [
+  ["#learn-guess", "Guess first", "Five questions about NEPSE, then what the record says. Two minutes."],
+  ["#learn", "Before you start", "Emergency fund, no borrowed money, what a realistic year looks like."],
+  ["#money", "Set your plan", 'And <a href="#money-costs">check what your usual order costs</a>.'],
+  ["#money-issue", "Check a price drop", "After a bonus or rights issue: how much was a loss, and how much was only more shares."],
+  ["#money-sheet", "Fill a sheet before each buy", "Why, what would prove you wrong, the most you would lose."],
+  ["#desk", "Read the desk", 'And <a href="#learn-words">the glossary</a>. Every finding says what it cannot tell you.'],
+];
+
+// The desk's newest paper trades beside their own record: experiments, never advice (CLAUDE.md). The full lists are on the desk.
+// The whole record on one page of the book, failures first. No company is named here: a code on the front page reads like a tip.
+function theRecord(tested) {
+  const f = D.desk?.forward, last = f?.series?.at(-1), pa = D.desk?.paper;
+  const move = (v, unit) => `<span class="${cls(v)}">${unit ? pct(v, 2).replace("%", unit) : pct(v, 2)}</span>`;
+  const row = (name, note, val, go) => `<tr><td><a href="${go}">${name}</a></td><td class="n">${val}</td></tr><tr><td colspan="2">${note}</td></tr>`;
+  return `<section aria-labelledby="rec-h"><h2 id="rec-h">The record so far</h2><table class="record"><tbody>
+    ${row("Strategies that passed", "Tested on NEPSE's own history, after costs.", `0 of ${tested}`, "#learn-myths")}
+    ${last ? row("List against average", `The accumulation list and the average stock, ${f.series.length} of about 245 sessions. No verdict yet.`, move(last[1] - last[2], " points"), "#book-accumulation") : ""}
+    ${pa?.closed ? row("Paper trades that gained", `The average made ${move(pa.avg_net_pct)} after costs. No verdict yet.`, `${pa.wins} of ${pa.closed}`, "#book-paper") : ""}
+    </tbody></table><p class="small mute">Paper only, never a real order, and not advice.</p></section>`;
 }
 
 export function renderHome(v) {
   const tested = (D.strategies || []).filter((x) => /\d/.test(String(x.ret ?? ""))).length;   // "Not implemented" rows have no result
-  v.innerHTML = `<h1>Invest in NEPSE on evidence, not tips</h1>
+  v.innerHTML = `<div class="sheet"><div><h1>Invest in NEPSE on evidence, not tips</h1>
   <p class="lede">Free. No tips, no adverts, no sign-up. Tools and honest tests for the Nepal Stock Exchange.</p>
-  <div class="home-top"><section class="form often" aria-labelledby="often-h"><h2 id="often-h">What does trading often cost you?</h2>
-    <div class="row"><label>Money in shares (Rs) <input id="o-money" type="number" inputmode="numeric" min="1000" step="1000" value="200000"></label>
-    <label>Different companies <input id="o-names" type="number" inputmode="numeric" min="1" max="50" value="5"></label></div>
-    <div><span id="o-lab">You keep each share for about</span>
-    <div class="row" role="group" aria-labelledby="o-lab">${HOLD.map(([n, l]) => `<button type="button" class="small" data-hold="${n}" aria-pressed="${n === 12}">${l}</button>`).join("")}</div></div>
-    <div id="o-out" role="status"></div></section>
-  <section>
-  <h2>Start here</h2>
-    <ol class="steps">
-      <li><a href="#learn-guess">Guess first</a>: five questions about NEPSE, then what the record says. Two minutes.</li>
-      <li><a href="#learn">Before you start</a>: emergency fund, no borrowed money, what a realistic year looks like.</li>
-      <li><a href="#money">Set your plan</a> and <a href="#money-costs">check what your usual order costs</a>.</li>
-      <li><a href="#money-issue">Check a price drop after a bonus or rights issue</a>: how much was a loss, and how much was only more shares.</li>
-      <li><a href="#money-sheet">Fill a sheet before each buy</a>: why, what would prove you wrong, the most you would lose.</li>
-      <li><a href="#desk">Read the desk</a> and <a href="#learn-words">the glossary</a>. Every finding says what it cannot tell you.</li>
-    </ol>
-  </section></div>
-  <div class="cards3">
-    <a class="card link" href="#money-tip"><h3>Got a tip? Check it first</h3><p>From a friend, a group or a video: see in one minute what it leaves out, and which warning signs it carries.</p><span class="small">Check a tip →</span></a>
-    <a class="card link" href="#desk"><h3>The desk: research written by Claude</h3><p>${tested} trading strategies, 14 signals and 10 company measures tested on NEPSE's own history after costs; none passed. The rules, the failures and two experiments running now.</p><span class="small">Open the desk →</span></a>
-    <a class="card link" href="#money"><h3>A plan you write before the market moves</h3><p>Monthly amount, emergency fund, how much is for trading. Kept only in your browser; nothing is sent anywhere.</p><span class="small">Set your plan →</span></a>
+  <p class="tipgo"><a class="btn solid" href="#money-tip">Got a tip? Check it first</a></p>
+  <div class="often"><div class="fields"><label>Money in shares (Rs) <input id="o-money" inputmode="numeric" autocomplete="off" value="2,00,000"></label>
+    <label>Different companies <input id="o-names" inputmode="numeric" autocomplete="off" value="5"></label></div>
+    <span id="o-lab">You keep each share for about</span>
+    <div class="seg" role="group" aria-labelledby="o-lab">${HOLD.map(([n, l]) => `<button type="button" data-hold="${n}" aria-pressed="${n === 12}">${l}</button>`).join("")}</div></div></div>
+  <section class="acc" aria-labelledby="often-h"><h2 id="often-h">What does trading often cost you?</h2>
+    <p class="say" id="o-out" role="status"></p>
+    <button type="button" class="months" aria-expanded="false" aria-controls="o-table">Show it month by month</button>
+    <table id="o-table"><thead><tr><th>Month</th><th class="n">Fees, Rs</th><th class="n">So far, Rs</th></tr></thead><tbody id="o-rows"></tbody>
+    <tfoot><tr><td>A year</td><td class="n"></td><td class="n" id="o-year"></td></tr></tfoot></table></section>
+  <p class="small mute rates">Commission, SEBON fee and DP charge at today's rates, for selling each holding and buying another. Gains tax comes on top. It cannot tell you whether your shares will rise. <a href="#money-costs">Work out one order, with tax</a></p></div>
+  <div class="doors">
+    <a href="#desk"><h3>The desk: research written by Claude</h3><p>${tested} trading strategies, 14 signals and 10 company measures tested on NEPSE's own history after costs; none passed. The rules, the failures and two experiments running now.</p><span>Open the desk</span></a>
+    <a href="#money"><h3>A plan you write before the market moves</h3><p>Monthly amount, emergency fund, how much is for trading. Kept only in your browser; nothing is sent anywhere.</p><span>Set your plan</span></a>
   </div>
+  <div class="sheet two"><section aria-labelledby="start-h"><h2 id="start-h">Start here</h2>
+    <ol class="start">${START.map(([h, t, d]) => `<li><a href="${h}">${t}</a><span>${d}</span></li>`).join("")}</ol></section>
+  ${theRecord(tested)}</div>
   <h2>What this edition shows</h2>
   <p>Research findings, methods, the rules of the market and tools that run on your own numbers. Company prices and accounts come later, when NEPSE's data licence is in place; the pages that need them say so. When we get something wrong, we <a href="#learn-methods">list it with the date</a>.</p>
   <p class="small mute">Free. No adverts, no tips, no paid groups. Tattva describes companies, costs and history; it will not tell you to buy or sell any security. Nepal's securities regulator has warned the public against people who publicly suggest stocks.</p>`;
@@ -165,6 +198,11 @@ const SIGNS = [
   ["A chat group or page uses NEPSE's name or logo", `NEPSE <a href="${NEPSETRADING}" target="_blank" rel="noopener">warned in August 2025</a> about fake pages and groups in its name. Check on NEPSE's own website.`],
   ["The share trades only a little each day", "A small group can push such a price up, and you may not find a buyer when you want to leave."],
 ];
+// The same lines, in the same order, as the friend who sent the tip will read them.
+const SAID = {
+  basic: ["who wrote it, by real name", "whether the writer owns the share", "a reason anyone can check in a report or notice", "what would prove it wrong", "how the writer's old tips did, losses too"],
+  sign: ["it tells people to hurry", "it promises a profit, or says it cannot lose", "it asks for a fee or a part of the profit", "it asks for a TMS, MeroShare or bank login, or a code", "it offers shares before the IPO", "it uses NEPSE's name or logo", "the share trades only a little each day"],
+};
 export function renderTip(el) {
   const list = (rows, k) => rows.map(([q], i) => `<label class="check"><input type="checkbox" data-${k}="${i}"> <span>${q}</span></label>`).join("");
   el.innerHTML = `<h1>Got a tip? Check it first</h1>
@@ -172,6 +210,7 @@ export function renderTip(el) {
   <div class="form tipform"><fieldset><legend>What the tip tells you</legend>${list(BASICS, "basic")}</fieldset>
     <fieldset><legend>Warning signs</legend>${list(SIGNS, "sign")}</fieldset></div>
   <div id="tip-out" role="status"></div>
+  <p><button type="button" id="tip-copy">Copy this result to send back</button> <span class="small mute" id="tip-msg" role="status"></span></p>
   <p class="cannot"><b>What this cannot tell you:</b> whether the share will rise. A tip can pass every line here and still lose money, and Tattva has no view on any share. If you still want to go on, <a href="#money-sheet">write your own reason first</a>.</p>`;
   const sync = () => {
     const on = (k, i) => el.querySelector(`[data-${k}="${i}"]`).checked;
@@ -180,5 +219,12 @@ export function renderTip(el) {
     $("#tip-out").innerHTML = (bad.length ? `<h2>${bad.length} warning sign${bad.length > 1 ? "s" : ""}</h2>${li(bad)}` : "")
       + (miss.length ? `<h2>${miss.length} of ${BASICS.length} basics missing</h2>${li(miss)}` : `<h2>All ${BASICS.length} basics are there</h2><p>Now check the reason yourself, in the report or notice it names.</p>`);
   };
+  // Plain text for the group the tip came from: what was missing and which signs it carried. No company, no view on the share.
+  $("#tip-copy").addEventListener("click", async () => {
+    const rows = (k, all, want) => all.filter((_, i) => el.querySelector(`[data-${k}="${i}"]`).checked === want).map((q) => `- ${q}`);
+    const bad = rows("sign", SAID.sign, true), miss = rows("basic", SAID.basic, false);
+    const text = ["I checked this tip.", ...(bad.length ? ["Warning signs:", ...bad] : []), ...(miss.length ? ["It does not say:", ...miss] : ["It answers all the basics."]), "This does not say whether the share will rise. Check any tip, free: https://bpulksi.github.io/Tattva/#money-tip"].join("\n");
+    try { await navigator.clipboard.writeText(text); $("#tip-msg").textContent = "Copied. Paste it where the tip came from."; } catch { $("#tip-msg").textContent = "The browser did not allow copying."; }
+  });
   el.querySelectorAll("input").forEach((x) => x.addEventListener("input", sync)); sync();
 }

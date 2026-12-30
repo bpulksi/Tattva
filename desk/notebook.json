@@ -1,6 +1,9 @@
 {
   "about": "Every rule the engine tested, in the order it was written down. Each rule and its pass mark were fixed before any result was seen; a failure is kept, not tuned. 'live' names a running experiment whose numbers come from data/desk.json.",
   "entries": [
+    {"d": "2026-12-30", "t": "Should IPO shares be kept through their first year?", "status": "failed",
+     "v": "No reliable difference. 190 new listings, 2013 to 2026, did 0.23 points a month better than older stocks, which luck easily explains (t of 0.38, against a pass mark of 3). I had predicted they would do worse, and was wrong. The first 20 sessions are not covered, and a gap of up to about 1.8 points a month could still be hidden.",
+     "link": "#learn-methods"},
     { "d": "2026-12-14", "t": "The failed rules again, at the lower gains tax", "status": "failed",
       "v": "0 of 9 swing strategies and 0 of 14 signals pass at the 5% tax, and none passes at 0%. The tax was never the problem: there was little or no edge before costs.",
       "link": "#desk-why-this-desk" },

@@ -143,7 +143,7 @@ function verdict() {
     if (tmCache.key !== key) tmCache = { key, r: runTM(cfg) };
     const r = tmCache.r, [t, d] = VERDICT[r.verdict];
     el.innerHTML = `<div class="verdict ${r.verdict}"><div><b>Past years: ${esc(t)}.</b> ${esc(d)}</div>
-      <div class="vnums">${r.verdict === "thin" ? `<span>Only <b>${r.valid} of ${r.periods.length}</b> past years had enough companies</span>` : `<span>Beat <b>${fmt(r.pctile, 0)}%</b> of random picks</span><span><b>${pct(r.cs, 1)}</b> a year vs <b>${pct(r.cb, 1)}</b> for all eligible</span>`}<a href="#test">See the full test →</a></div></div>`;
+      <div class="vnums">${r.verdict === "thin" ? `<span>Only <b>${r.valid} of ${r.periods.length}</b> past years had enough companies</span>` : `<span>Beat <b>${fmt(r.pctile, 0)}%</b> of random picks</span><span><b>${pct(r.cs, 1)}</b> a year vs <b>${pct(r.cb, 1)}</b> for all eligible</span>`}<a href="#test">See the full test</a></div></div>`;
   }, 350);
 }
 
@@ -223,12 +223,11 @@ export function renderTest(v) {
   <div><b>${pct(r.exS, 1)}</b><span>rules without the 2020–21 bubble (all eligible ${pct(r.exB, 1)})</span></div><div><b class="down">${pct(r.dds, 1)}</b><span>deepest fall, year-end to year-end (all eligible ${pct(r.ddb, 1)})</span></div></div>
   ${tried >= 10 ? `<p class="note"><b>You have tested ${tried} different sets of rules in this browser.</b> The more you try, the more likely the leader won by luck.</p>` : `<p class="small mute">Sets of rules tested in this browser: ${tried}. Each extra try makes a lucky winner more likely.</p>`}
   ${ign.length ? `<p class="note">Left out of this test because there is no history for them: ${ign.map((f) => esc(FK[f.k].l)).join(", ")}.</p>` : ""}
-  <div class="legend"><span><i style="background:var(--ink)"></i>Rs 100 in the rules</span><span><i style="background:var(--basket)"></i>Rs 100 in every eligible company</span></div>
   <div class="fig" id="tm-chart"></div>
   <h2>Year by year</h2><div class="tablewrap"><table class="cards"><thead><tr><th>From</th><th>To</th><th class="n">Picked</th><th class="n">Rules</th><th class="n">All eligible</th><th class="n">Random, median</th></tr></thead>
   <tbody>${r.periods.map((p) => `<tr><td>${esc(day(p.start))}</td><td>${esc(day(p.end))}</td><td class="n">${p.n} of ${p.uni}${p.valid ? "" : " ⚠"}</td><td class="n ${cls(p.screen)}">${pct(p.screen, 1)}</td><td class="n ${cls(p.basket)}">${pct(p.basket, 1)}</td><td class="n">${pct(p.rmed, 1)}</td></tr>`).join("")}</tbody></table></div>
   <p class="small mute">⚠ fewer than 40 eligible companies or 5 picks that year: too few to mean much. Eligible means a price, a median day of Rs 5 lakh or more over three months and a published report, as known then. Random portfolios never hold the same company twice.</p>
   <details><summary>Which companies the rules picked each year</summary>${r.periods.map((p) => `<p class="small"><b>${esc(day(p.start))}:</b> ${p.picks.map(esc).join(", ") || "none"}</p>`).join("")}</details>
   <h2>What this cannot tell you</h2><ul class="small mute">${D.meta.limits.map((l) => `<li>${esc(l)}</li>`).join("")}<li>About nine years of one market, and the early years had far fewer companies. Rules that held here can fail from here.</li><li>Gains tax uses today's long-term rate in every year.</li></ul>`;
-  lineChart($("#tm-chart"), [{ v: r.gs, c: "var(--ink)", w: 2.5, n: "Your rules" }, { v: r.gb, c: "var(--basket)", w: 2, dash: 1, n: "All eligible" }], r.labels.map((x) => x === "start" ? "Oct 17" : x.slice(2, 7)), (x) => fmt(x, 0), { full: r.labels.map((x) => x === "start" ? "Start, Oct 2017" : day(x)) });
+  lineChart($("#tm-chart"), [["Rs 100 in the rules", r.gs], ["Rs 100 in every eligible company", r.gb]], ["2017-10", ...r.labels.slice(1)]);
 }

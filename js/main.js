@@ -142,16 +142,13 @@ $("#theme-btn")?.addEventListener("click", () => {
 
 load((n) => ($("#asof").textContent = `Loading… ${Math.round(n / 1024)} KB`))
   .then(() => {
-    $("#asof").textContent = isPublic() ? `Research edition · rules as of ${day(D.meta.built.slice(0, 10))}` : `Prices to ${day(D.meta.session)}`;
-    const shut = closedDays(D.meta.closed);
-    if (shut) {
-      $("#asof").textContent += ` · exchange closed ${shut}`;
-      $("#asof").title = [...new Set(D.meta.closed.map((c) => c.reason))].join("; ");
-    }
-    if (isPublic()) {   // no prices: the first tab is a welcome page, and there is no company search or Find
+    const asof = $("#asof"), shut = closedDays(D.meta.closed);
+    asof.innerHTML = (isPublic() ? `<span class="ed">Research edition · </span>rules as of ${esc(day(D.meta.built.slice(0, 10)))}` : `Prices to ${esc(day(D.meta.session))}`)
+      + (shut ? ` · exchange closed ${esc(shut)}` : "");
+    if (shut) asof.title = [...new Set(D.meta.closed.map((c) => c.reason))].join("; ");
+    if (isPublic()) {   // no prices: the first page is a welcome page, and there is no company search or Find
       $(".search").hidden = true;
       $('[data-place="find"]').hidden = true;   // its page only says "coming later"; #find still opens it
-      const home = $('[data-place="today"]'); if (home) home.lastChild.textContent = "Home";
     }
     $("#qlist").innerHTML = D.stocks.map((s) => `<option value="${esc(s.sym)}">${esc(s.name)}</option>`).join("");
     route();

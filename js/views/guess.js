@@ -40,7 +40,7 @@ export function renderGuess(el) {
       inp.disabled = true; $("#g-go").remove();
       $("#g-out").innerHTML = `<div class="guess-bar" aria-hidden="true"><i class="you" style="left:${100 * g / x.max}%"></i><i style="left:${100 * x.truth / x.max}%"></i></div>
         <p>You guessed <b>${x.show(g)}</b>. The record says <b>${x.show(x.truth)}</b>.${ok ? " Close." : ""}</p><p>${x.why}</p>
-        <p class="small"><a href="${x.href || "#learn-research-" + x.art}">${x.link || "How it was tested"} →</a></p>
+        <p class="small"><a href="${x.href || "#learn-research-" + x.art}">${x.link || "How it was tested"}</a></p>
         <button type="button" class="solid" id="g-next">${i + 1 < qs.length ? "Next question" : "Finish"}</button>`;
       $("#g-next").onclick = () => (i + 1 < qs.length ? ask(i + 1) : end());
       $("#g-next").focus({ preventScroll: true });   // the pressed button is gone: a keyboard reader goes on from here
